@@ -12,7 +12,7 @@ interface WorkerTestEntry {
 }
 
 class HtmlWorkerReporter implements Reporter {
-  private workerResults: Record<string, WorkerTestEntry[]> = {};
+  private workerResults: Record<string, Record<string, WorkerTestEntry>> = {};
 
   onTestEnd(test: TestCase, result: TestResult) {
     let projectName = 'Default_Worker';
@@ -36,7 +36,7 @@ class HtmlWorkerReporter implements Reporter {
     }
 
     if (!this.workerResults[workerName]) {
-      this.workerResults[workerName] = [];
+      this.workerResults[workerName] = {};
     }
 
     const errorMessage = result && result.error && result.error.message ? result.error.message : null;
@@ -46,13 +46,13 @@ class HtmlWorkerReporter implements Reporter {
       ? rawTitle.split('›').pop()?.trim() || rawTitle 
       : rawTitle;
 
-    this.workerResults[workerName]!.push({
+    this.workerResults[workerName]![test.id] = {
       title: cleanTitle,
       file: test.location && test.location.file ? path.basename(test.location.file) : 'unknown.spec.ts',
       status: result ? result.status : 'skipped',
       duration: result ? (result.duration / 1000).toFixed(2) + 's' : '0.00s',
       error: errorMessage
-    });
+    };
   }
 
   async onEnd() {
@@ -73,11 +73,19 @@ class HtmlWorkerReporter implements Reporter {
       String(now.getSeconds()).padStart(2, '0');
 
     const reportPath = path.resolve(reportDir, `worker-summary_${timestamp}.html`);
+    const suiteName = (process.env.SUITE || 'Smoke').trim() || 'Smoke';
+    const allResults = Object.values(this.workerResults).flatMap(worker => Object.values(worker));
+    const totals = allResults.reduce((counts, test) => {
+      if (test.status === 'passed') counts.passed += 1;
+      else if (test.status === 'skipped') counts.skipped += 1;
+      else counts.failed += 1;
+      return counts;
+    }, { passed: 0, failed: 0, skipped: 0 });
 
     // Build plain, valid standard HTML structure strings safely
     let html = '';
     html += '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n';
-    html += '<title>Excel Matrix Test Execution Report</title>\n';
+    html += '<title>' + suiteName + ' Execution Summary</title>\n';
     html += '<style>\n';
     html += 'body { font-family: "Segoe UI", Tahoma, sans-serif; margin: 30px; background: #f8f9fa; color: #333; }\n';
     html += 'h1 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }\n';
@@ -89,17 +97,26 @@ class HtmlWorkerReporter implements Reporter {
     html += '.status-passed { color: #2f855a; font-weight: bold; background: #c6f6d5; padding: 4px 8px; border-radius: 4px; }\n';
     html += '.status-failed { color: #9b2c2c; font-weight: bold; background: #fed7d7; padding: 4px 8px; border-radius: 4px; }\n';
     html += '.status-skipped { color: #718096; font-weight: bold; background: #edf2f7; padding: 4px 8px; border-radius: 4px; }\n';
+    html += '.execution-summary { display: flex; gap: 12px; margin: 20px 0 28px; flex-wrap: wrap; }\n';
+    html += '.summary-card { background: white; min-width: 110px; padding: 14px 18px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }\n';
+    html += '.summary-card strong { display: block; font-size: 24px; margin-top: 4px; }\n';
     html += '.error-log { background: #1a202c; color: #f56565; padding: 10px; font-family: monospace; font-size: 13px; border-radius: 4px; margin-top: 5px; white-space: pre-wrap; }\n';
     html += '</style>\n</head>\n<body>\n';
-    html += '<h1>Excel Matrix Pipeline Execution Summary</h1>\n';
+    html += '<h1>' + suiteName + ' Execution Summary</h1>\n';
     html += '<p>Generated dynamically on: <strong>' + now.toLocaleString() + '</strong></p>\n';
+    html += '<section class="execution-summary" aria-label="Execution summary">\n';
+    html += '<div class="summary-card">Total Tests<strong>' + allResults.length + '</strong></div>\n';
+    html += '<div class="summary-card">Passed<strong>' + totals.passed + '</strong></div>\n';
+    html += '<div class="summary-card">Failed<strong>' + totals.failed + '</strong></div>\n';
+    html += '<div class="summary-card">Skipped<strong>' + totals.skipped + '</strong></div>\n';
+    html += '</section>\n';
 
     Object.keys(this.workerResults).forEach(workerKey => {
       html += '<div class="worker-section">\n';
       html += '<div class="worker-title">Worker Channel: ' + workerKey + '</div>\n';
       html += '<table>\n<thead>\n<tr>\n<th>Test Scenario Title</th>\n<th>Spec File</th>\n<th>Duration</th>\n<th>Execution Status</th>\n</tr>\n</thead>\n<tbody>\n';
 
-      const resultsForWorker = this.workerResults[workerKey];
+      const resultsForWorker = Object.values(this.workerResults[workerKey] ?? {});
       if (resultsForWorker) {
         resultsForWorker.forEach(t => {
           const statusClass = 'status-' + t.status;
@@ -171,7 +188,7 @@ class HtmlWorkerReporter implements Reporter {
 
           const flatResults: Record<string, string> = {};
           
-          Object.values(this.workerResults).flat().forEach(t => {
+          allResults.forEach(t => {
             if (t && t.title) {
               const cleanKey = t.title.toLowerCase().replace(/[^a-z0-9]/g, '');
               flatResults[cleanKey] = t.status ? t.status.toUpperCase() : 'SKIPPED';
