@@ -1,0 +1,22 @@
+{
+  "name": "playwrightframwework",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.6.4"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "typescript": "^7.0.2",
+    "xlsx": "^0.18.5"
+  }
+}

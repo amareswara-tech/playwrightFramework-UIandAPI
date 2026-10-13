@@ -1,0 +1,215 @@
+import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
+import * as fs from 'fs';
+import * as path from 'path';
+import ExcelJS from 'exceljs';
+
+interface WorkerTestEntry {
+  title: string;
+  file: string;
+  status: string;
+  duration: string;
+  error: string | null;
+}
+
+class HtmlWorkerReporter implements Reporter {
+  private workerResults: Record<string, WorkerTestEntry[]> = {};
+
+  onTestEnd(test: TestCase, result: TestResult) {
+    let projectName = 'Default_Worker';
+    
+    if (test && test.parent) {
+      const projectConfig = test.parent.project();
+      if (projectConfig && projectConfig.name) {
+        projectName = projectConfig.name;
+      }
+    }
+    
+    let workerName = 'General Workspace';
+    if (projectName && projectName.includes('Worker_')) {
+      const parts = projectName.split('_'); 
+      if (Array.isArray(parts) && parts.length > 1) {
+        const workerNumber = parts[1]; 
+        if (workerNumber !== undefined) {
+          workerName = `Excel Worker ${workerNumber}`;
+        }
+      }
+    }
+
+    if (!this.workerResults[workerName]) {
+      this.workerResults[workerName] = [];
+    }
+
+    const errorMessage = result && result.error && result.error.message ? result.error.message : null;
+
+    const rawTitle = test.title || 'Untitled Test Scenario';
+    const cleanTitle = rawTitle.includes('›') 
+      ? rawTitle.split('›').pop()?.trim() || rawTitle 
+      : rawTitle;
+
+    this.workerResults[workerName]!.push({
+      title: cleanTitle,
+      file: test.location && test.location.file ? path.basename(test.location.file) : 'unknown.spec.ts',
+      status: result ? result.status : 'skipped',
+      duration: result ? (result.duration / 1000).toFixed(2) + 's' : '0.00s',
+      error: errorMessage
+    });
+  }
+
+  async onEnd() {
+    const rootDir = process.cwd().endsWith('framework') 
+      ? path.resolve(process.cwd(), '..') 
+      : process.cwd();
+
+    const reportDir = path.resolve(rootDir, 'playwright-report');
+    fs.mkdirSync(reportDir, { recursive: true });
+
+    // 🔴 1. GENERATE DYNAMIC TIMESTAMP FILENAME FORMAT (YYYY-MM-DD_HH-MM-SS)
+    const now = new Date();
+    const timestamp = now.getFullYear() + '-' +
+      String(now.getMonth() + 1).padStart(2, '0') + '-' +
+      String(now.getDate()).padStart(2, '0') + '_' +
+      String(now.getHours()).padStart(2, '0') + '-' +
+      String(now.getMinutes()).padStart(2, '0') + '-' +
+      String(now.getSeconds()).padStart(2, '0');
+
+    const reportPath = path.resolve(reportDir, `worker-summary_${timestamp}.html`);
+
+    // Build plain, valid standard HTML structure strings safely
+    let html = '';
+    html += '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n';
+    html += '<title>Excel Matrix Test Execution Report</title>\n';
+    html += '<style>\n';
+    html += 'body { font-family: "Segoe UI", Tahoma, sans-serif; margin: 30px; background: #f8f9fa; color: #333; }\n';
+    html += 'h1 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }\n';
+    html += '.worker-section { background: white; margin-bottom: 25px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.05); padding: 20px; border-left: 5px solid #3498db; }\n';
+    html += '.worker-title { font-size: 20px; font-weight: bold; margin-bottom: 15px; color: #2980b9; }\n';
+    html += 'table { width: 100%; border-collapse: collapse; margin-top: 10px; }\n';
+    html += 'th, td { text-align: left; padding: 12px; border-bottom: 1px solid #edf2f7; }\n';
+    html += 'th { background-color: #f7fafc; color: #4a5568; font-weight: 600; }\n';
+    html += '.status-passed { color: #2f855a; font-weight: bold; background: #c6f6d5; padding: 4px 8px; border-radius: 4px; }\n';
+    html += '.status-failed { color: #9b2c2c; font-weight: bold; background: #fed7d7; padding: 4px 8px; border-radius: 4px; }\n';
+    html += '.status-skipped { color: #718096; font-weight: bold; background: #edf2f7; padding: 4px 8px; border-radius: 4px; }\n';
+    html += '.error-log { background: #1a202c; color: #f56565; padding: 10px; font-family: monospace; font-size: 13px; border-radius: 4px; margin-top: 5px; white-space: pre-wrap; }\n';
+    html += '</style>\n</head>\n<body>\n';
+    html += '<h1>Excel Matrix Pipeline Execution Summary</h1>\n';
+    html += '<p>Generated dynamically on: <strong>' + now.toLocaleString() + '</strong></p>\n';
+
+    Object.keys(this.workerResults).forEach(workerKey => {
+      html += '<div class="worker-section">\n';
+      html += '<div class="worker-title">Worker Channel: ' + workerKey + '</div>\n';
+      html += '<table>\n<thead>\n<tr>\n<th>Test Scenario Title</th>\n<th>Spec File</th>\n<th>Duration</th>\n<th>Execution Status</th>\n</tr>\n</thead>\n<tbody>\n';
+
+      const resultsForWorker = this.workerResults[workerKey];
+      if (resultsForWorker) {
+        resultsForWorker.forEach(t => {
+          const statusClass = 'status-' + t.status;
+          let errLog = '';
+          if (t.error) {
+            const safeErr = t.error.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            errLog = '<div class="error-log">' + safeErr + '</div>';
+          }
+          
+          html += '<tr>\n';
+          html += '<td><strong>' + t.title + '</strong>' + errLog + '</td>\n';
+          html += '<td><code>' + t.file + '</code></td>\n';
+          html += '<td>' + t.duration + '</td>\n';
+          html += '<td><span class="' + statusClass + '">' + t.status.toUpperCase() + '</span></td>\n';
+          html += '</tr>\n';
+        });
+      }
+      html += '</tbody>\n</table>\n</div>\n';
+    });
+
+    html += '</body>\n</html>';
+    
+    fs.writeFileSync(reportPath, html, { encoding: 'utf8' });
+    console.log(`\n✨ Custom HTML Worker Report successfully written to: ${reportPath}`);
+
+    // 🔴 2. AUTOMATED CLEANUP ENGINE: ONLY KEEPS THE LAST 30 REPORTS
+    try {
+      const files = fs.readdirSync(reportDir);
+      
+      // Filter for our specific worker-summary HTML report files
+      const summaryFiles = files
+        .filter(f => f.startsWith('worker-summary_') && f.endsWith('.html'))
+        .map(f => ({
+          name: f,
+          path: path.resolve(reportDir, f),
+          time: fs.statSync(path.resolve(reportDir, f)).mtime.getTime()
+        }));
+
+      // Sort files by modified time in descending order (newest first)
+      summaryFiles.sort((a, b) => b.time - a.time);
+
+      // If total history files count exceeds 30, delete the older excess files
+      if (summaryFiles.length > 30) {
+        const excessFiles = summaryFiles.slice(30);
+        excessFiles.forEach(oldFile => {
+          fs.unlinkSync(oldFile.path);
+          console.log(`🧹 Cleaned up old report archive file: ${oldFile.name}`);
+        });
+      }
+    } catch (cleanupError) {
+      console.error('⚠️ Cleanup engine encountered an issue tracking report folder history:', cleanupError);
+    }
+
+    // DYNAMIC EXCEL UPDATE AND LOGGING ENGINE
+    const excelPath = path.resolve(rootDir, 'playwright_test_suites.xlsx');
+    console.log(`⚙️  Reporter Excel Update: Resolving target file at path -> "${excelPath}"`);
+
+    if (fs.existsSync(excelPath)) {
+      try {
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.readFile(excelPath);
+        
+        const targetSuite = process.env.SUITE || 'Smoke';
+        const worksheet = workbook.getWorksheet(targetSuite);
+        
+        if (worksheet) {
+          worksheet.getCell(1, 6).value = 'Last Run Result';
+          worksheet.getCell(1, 6).font = { bold: true };
+
+          const flatResults: Record<string, string> = {};
+          
+          Object.values(this.workerResults).flat().forEach(t => {
+            if (t && t.title) {
+              const cleanKey = t.title.toLowerCase().replace(/[^a-z0-9]/g, '');
+              flatResults[cleanKey] = t.status ? t.status.toUpperCase() : 'SKIPPED';
+            }
+          });
+
+          worksheet.eachRow((row, rowNumber) => {
+            if (rowNumber === 1) return; 
+            
+            const testNameValue = row.getCell(1).value;
+            if (testNameValue) {
+              const cleanExcelRowText = testNameValue.toString().toLowerCase().replace(/[^a-z0-9]/g, '');
+              const matchedKey = Object.keys(flatResults).find(k => k === cleanExcelRowText || k.includes(cleanExcelRowText) || cleanExcelRowText.includes(k));
+              
+              if (matchedKey) {
+                const cell = row.getCell(6);
+                const testStatusResult = flatResults[matchedKey];
+                cell.value = testStatusResult;
+                
+                cell.fill = {
+                  type: 'pattern',
+                  pattern: 'solid',
+                  fgColor: { argb: testStatusResult === 'PASSED' ? 'FFC6F6D5' : 'FFFED7D7' }
+                };
+              }
+            }
+          });
+          
+          await workbook.xlsx.writeFile(excelPath);
+          console.log(`📝 Spreadsheet updated successfully! Results logged into 'Last Run Result' column.`);
+        }
+      } catch (excelError) {
+        console.error('⚠️ Failed updating back execution status into Excel (Make sure file is closed):', excelError);
+      }
+    } else {
+      console.log(`❌ Spreadsheet Update Error: File not found at target path -> "${excelPath}"`);
+    }
+  }
+}
+
+export default HtmlWorkerReporter;
