@@ -1,8 +1,7 @@
-import type { FullConfig } from '@playwright/test/reporter';
 import ExcelJS from 'exceljs';
 import * as fs from 'fs';
 
-async function globalSetup(config: FullConfig) {
+async function globalSetup() {
   // Use the exact same name lookup fallback as your config file
   const excelPath = '../playwright_test_suites.xlsx';
   const targetSuite = process.env.SUITE ? process.env.SUITE.trim() : null;

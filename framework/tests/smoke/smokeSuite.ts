@@ -2,7 +2,7 @@ import path from 'path';
 
 // Import your exported functions and type
 import { convertExcelToLookupJson, getTestData } from '../../utils/readExcel.js';
-import type { SheetConfigLookup } from '../../utils/readExcel._Dummmy.js';
+import type { SheetConfigLookup } from '../../utils/readExcel.js';
 
 // Resolve the path relative to THIS file's directory
 const absoluteFilePath = path.join(import.meta.dirname, '../../../testData/sampleTestData.xlsx');

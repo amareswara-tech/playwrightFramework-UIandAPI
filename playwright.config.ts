@@ -1,7 +1,9 @@
-import { defineConfig, devices } from '@playwright/test';
+import { defineConfig, devices, type Project } from '@playwright/test';
 import * as path from 'path';
 import * as fs from 'fs';
-import { read, utils } from 'xlsx';
+import { read, set_fs, utils } from 'xlsx';
+
+set_fs(fs);
 
 // 1. Resolve core project directory paths dynamically across workspaces
 const rootDir = process.cwd().endsWith('framework') 
@@ -11,9 +13,15 @@ const rootDir = process.cwd().endsWith('framework')
 const excelPath = path.resolve(rootDir, 'playwright_test_suites.xlsx');
 const baseTestDir = path.resolve(rootDir, 'framework/tests/sampleTests');
 
-function generateDynamicProjects(): any[] {
+interface SuiteRow {
+  'Execution Status'?: unknown;
+  'Worker Designation'?: unknown;
+  'File Path'?: unknown;
+}
+
+function generateDynamicProjects(): Project[] {
   const targetSuite = process.env.SUITE ? process.env.SUITE.trim() : 'Smoke';
-  const projectsList: any[] = [];
+  const projectsList: Project[] = [];
 
   if (!fs.existsSync(excelPath)) {
     return [{ name: 'Default_Worker', testDir: baseTestDir, use: { ...devices['Desktop Chrome'] } }];
@@ -28,7 +36,7 @@ function generateDynamicProjects(): any[] {
     const worksheet = workbook.Sheets[sheetName];
     if (!worksheet) return [];
 
-    const rows = utils.sheet_to_json(worksheet) as any[];
+    const rows = utils.sheet_to_json<SuiteRow>(worksheet);
     
     // Group files by their designated worker index from Excel
     const workerGroups: Record<number, string[]> = {};
@@ -64,7 +72,7 @@ function generateDynamicProjects(): any[] {
       // Loop through sorted files and establish sequential dependency chains
       files.forEach((file, index) => {
         const projectName = `Worker_${workerNum}_Step_${index + 1}`;
-        const projectConfig: any = {
+        const projectConfig: Project = {
           name: projectName,
           testDir: baseTestDir,
           testMatch: file,
@@ -91,10 +99,11 @@ function generateDynamicProjects(): any[] {
 const dynamicProjects = generateDynamicProjects();
 
 // 3. Extract unique active worker counts from generated projects list
+const workerProjects = dynamicProjects.filter(
+  (project): project is Project & { name: string } => project.name?.startsWith('Worker_') === true
+);
 const uniqueWorkerChannelsCount = new Set(
-  dynamicProjects
-    .filter(p => p.name.startsWith('Worker_'))
-    .map(p => p.name.split('_')[1]) // Extracts 'X' out of "Worker_X_Step_Y"
+  workerProjects.map(project => project.name.split('_')[1]) // Extracts 'X' out of "Worker_X_Step_Y"
 ).size;
 
 // 🔴 THE DYNAMIC CALCULATION BLOCK WITH A MAXIMUM SAFETY CEILING OF 10

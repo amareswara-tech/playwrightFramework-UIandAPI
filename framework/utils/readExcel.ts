@@ -1,8 +1,8 @@
 import XLSX from 'xlsx';
 import fs from 'fs';
 
-const __dirname = import.meta.dirname;
 const { readFile, utils } = XLSX;
+XLSX.set_fs(fs);
 
 // 1. Expanded Type Definition to include native Date objects
 export type ConfigValue = string | number | boolean | Date | null; // 👈 Added Date
@@ -71,7 +71,7 @@ export function convertExcelToLookupJson(filePath: string): SheetConfigLookup {
     return result;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Error(`Failed to parse Excel file: ${message}`);
+    throw new Error(`Failed to parse Excel file: ${message}`, { cause: error });
   }
 }
 

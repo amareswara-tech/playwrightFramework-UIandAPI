@@ -11,6 +11,8 @@ type MyFixtures = {
 
 // 2. EXTEND YOUR baseTest INSTEAD OF THE DEFAULT base
 export const test = baseTest.extend<MyFixtures>({
+  // Playwright requires the fixture argument to use object destructuring, even when unused.
+  // eslint-disable-next-line no-empty-pattern
   configData: async ({}, use) => {
     const absoluteFilePath = path.resolve(import.meta.dirname, '../../testData/sampleTestData.xlsx');
     const data = convertExcelToLookupJson(absoluteFilePath);
@@ -42,12 +44,10 @@ export function checkExcelExecutionMode(testFileTitle: string) {
   const matrixRaw = process.env.PLAYWRIGHT_ROUTING_MATRIX;
   if (!matrixRaw) return;
 
-  const routingRegistry = JSON.parse(matrixRaw);
-  
-  // Find any test matching this specific suite path to deduce the structural mode preference
-  const match = Object.values(routingRegistry).find((t: any) => t.mode === 'serial');
+  const routingRegistry = JSON.parse(matrixRaw) as Record<string, { mode?: string }>;
+  const match = routingRegistry[testFileTitle];
 
-  if (match) {
+  if (match?.mode === 'serial') {
     // Correct lifecycle level execution hook placement
     test.describe.configure({ mode: 'serial' });
   }

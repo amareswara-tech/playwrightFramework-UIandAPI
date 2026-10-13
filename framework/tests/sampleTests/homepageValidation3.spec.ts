@@ -1,4 +1,4 @@
-import { test, expect } from '../../fixtures/readTestdata.js';
+import { test } from '../../fixtures/readTestdata.js';
 
 test('Sample Test 3 using Feature 3 test data @smoke', async ({ loginPage, configData, page }) => {
 

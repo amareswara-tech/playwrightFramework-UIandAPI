@@ -1,4 +1,4 @@
-import { test, expect, checkExcelExecutionMode } from '../../fixtures/readTestdata.js';
+import { test, checkExcelExecutionMode } from '../../fixtures/readTestdata.js';
 
 
 test.describe('Homepage Validation Suite Workflow', () => {
