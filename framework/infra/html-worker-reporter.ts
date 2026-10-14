@@ -181,12 +181,14 @@ class HtmlWorkerReporter implements Reporter {
         const workbook = new ExcelJS.Workbook();
         await workbook.xlsx.readFile(excelPath);
         
-        const targetSuite = process.env.SUITE || 'Smoke';
+        const targetSuite = suiteName;
         const worksheet = workbook.getWorksheet(targetSuite);
         
-        if (worksheet) {
+        if (worksheet && allResults.length > 0) {
           worksheet.getCell(1, 6).value = 'Last Run Result';
           worksheet.getCell(1, 6).font = { bold: true };
+          worksheet.getCell(1, 7).value = 'Last Run Environment';
+          worksheet.getCell(1, 7).font = { bold: true };
 
           const flatResults: Record<string, string> = {};
           
@@ -209,6 +211,7 @@ class HtmlWorkerReporter implements Reporter {
                 const cell = row.getCell(6);
                 const testStatusResult = flatResults[matchedKey];
                 cell.value = testStatusResult;
+                row.getCell(7).value = environment;
                 
                 cell.fill = {
                   type: 'pattern',
