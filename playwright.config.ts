@@ -2,6 +2,7 @@ import { defineConfig, devices, type Project } from '@playwright/test';
 import * as path from 'path';
 import * as fs from 'fs';
 import { read, set_fs, utils } from 'xlsx';
+import { resolveExecutionTarget } from './framework/config/execution-environment.js';
 
 set_fs(fs);
 
@@ -12,6 +13,7 @@ const rootDir = process.cwd().endsWith('framework')
 
 const excelPath = path.resolve(rootDir, 'playwright_test_suites.xlsx');
 const baseTestDir = path.resolve(rootDir, 'framework/tests/sampleTests');
+const executionTarget = resolveExecutionTarget();
 
 interface SuiteRow {
   'Execution Status'?: unknown;
@@ -19,8 +21,7 @@ interface SuiteRow {
   'File Path'?: unknown;
 }
 
-function generateDynamicProjects(): Project[] {
-  const targetSuite = process.env.SUITE ? process.env.SUITE.trim() : 'Smoke';
+function generateDynamicProjects(targetSuite: string): Project[] {
   const projectsList: Project[] = [];
 
   if (!fs.existsSync(excelPath)) {
@@ -96,7 +97,10 @@ function generateDynamicProjects(): Project[] {
 }
 
 // 2. Resolve projects structure
-const dynamicProjects = generateDynamicProjects();
+const dynamicProjects = generateDynamicProjects(executionTarget.suite);
+if (dynamicProjects.length === 0) {
+  throw new Error(`No enabled tests were found in the "${executionTarget.suite}" worksheet of ${excelPath}.`);
+}
 
 // 3. Extract unique active worker counts from generated projects list
 const workerProjects = dynamicProjects.filter(
@@ -112,7 +116,8 @@ const resolvedWorkersLimit = uniqueWorkerChannelsCount > 0
   ? Math.min(uniqueWorkerChannelsCount, 10) 
   : 1;
 
-console.log(`\n⚙️  Playwright Core Orchestrator: Compiled ${dynamicProjects.length} sequential steps across [ ${uniqueWorkerChannelsCount} ] unique worker channels.`);
+console.log(`\n🌐 Execution target: ${executionTarget.suite} on ${executionTarget.environment}${executionTarget.baseUrl ? ` (${executionTarget.baseUrl})` : ''}.`);
+console.log(`⚙️  Playwright Core Orchestrator: Compiled ${dynamicProjects.length} sequential steps across [ ${uniqueWorkerChannelsCount} ] unique worker channels.`);
 console.log(`🚀 Thread Pool Controller: Allocating exactly [ ${resolvedWorkersLimit} ] parallel browser lanes (Ceiling Cap: 10).\n`);
 
 export default defineConfig({
@@ -131,6 +136,7 @@ export default defineConfig({
   use: {
     headless: false,
     trace: 'on-first-retry',
+    ...(executionTarget.baseUrl ? { baseURL: executionTarget.baseUrl } : {}),
   },
   projects: dynamicProjects
 });

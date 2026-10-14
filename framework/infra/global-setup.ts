@@ -1,10 +1,13 @@
 import ExcelJS from 'exceljs';
 import * as fs from 'fs';
+import * as path from 'path';
 
 async function globalSetup() {
-  // Use the exact same name lookup fallback as your config file
-  const excelPath = '../playwright_test_suites.xlsx';
-  const targetSuite = process.env.SUITE ? process.env.SUITE.trim() : null;
+  const rootDir = process.cwd().endsWith('framework')
+    ? path.resolve(process.cwd(), '..')
+    : process.cwd();
+  const excelPath = path.resolve(rootDir, 'playwright_test_suites.xlsx');
+  const targetSuite = process.env.SUITE?.trim() || 'Smoke';
 
   if (!fs.existsSync(excelPath)) {
     console.warn(`⚠️ "${excelPath}" not found inside global-setup. Running defaults.`);

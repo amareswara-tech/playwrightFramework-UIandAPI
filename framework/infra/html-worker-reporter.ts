@@ -2,6 +2,7 @@ import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
 import * as fs from 'fs';
 import * as path from 'path';
 import ExcelJS from 'exceljs';
+import { resolveExecutionTarget } from '../config/execution-environment.js';
 
 interface WorkerTestEntry {
   title: string;
@@ -72,8 +73,9 @@ class HtmlWorkerReporter implements Reporter {
       String(now.getMinutes()).padStart(2, '0') + '-' +
       String(now.getSeconds()).padStart(2, '0');
 
-    const reportPath = path.resolve(reportDir, `worker-summary_${timestamp}.html`);
-    const suiteName = (process.env.SUITE || 'Smoke').trim() || 'Smoke';
+    const { suite: suiteName, environment } = resolveExecutionTarget();
+    const reportPath = path.resolve(reportDir, `worker-summary_${suiteName}_${environment}_${timestamp}.html`);
+    const reportTitle = `${suiteName} (${environment}) Execution Summary`;
     const allResults = Object.values(this.workerResults).flatMap(worker => Object.values(worker));
     const totals = allResults.reduce((counts, test) => {
       if (test.status === 'passed') counts.passed += 1;
@@ -85,7 +87,7 @@ class HtmlWorkerReporter implements Reporter {
     // Build plain, valid standard HTML structure strings safely
     let html = '';
     html += '<!DOCTYPE html>\n<html>\n<head>\n<meta charset="UTF-8">\n';
-    html += '<title>' + suiteName + ' Execution Summary</title>\n';
+    html += '<title>' + reportTitle + '</title>\n';
     html += '<style>\n';
     html += 'body { font-family: "Segoe UI", Tahoma, sans-serif; margin: 30px; background: #f8f9fa; color: #333; }\n';
     html += 'h1 { color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }\n';
@@ -102,7 +104,7 @@ class HtmlWorkerReporter implements Reporter {
     html += '.summary-card strong { display: block; font-size: 24px; margin-top: 4px; }\n';
     html += '.error-log { background: #1a202c; color: #f56565; padding: 10px; font-family: monospace; font-size: 13px; border-radius: 4px; margin-top: 5px; white-space: pre-wrap; }\n';
     html += '</style>\n</head>\n<body>\n';
-    html += '<h1>' + suiteName + ' Execution Summary</h1>\n';
+    html += '<h1>' + reportTitle + '</h1>\n';
     html += '<p>Generated dynamically on: <strong>' + now.toLocaleString() + '</strong></p>\n';
     html += '<section class="execution-summary" aria-label="Execution summary">\n';
     html += '<div class="summary-card">Total Tests<strong>' + allResults.length + '</strong></div>\n';
