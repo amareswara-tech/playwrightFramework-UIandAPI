@@ -10,10 +10,23 @@ export const SUITE_ENVIRONMENTS = {
 export type SuiteName = keyof typeof SUITE_ENVIRONMENTS;
 export type EnvironmentName = (typeof SUITE_ENVIRONMENTS)[SuiteName][number];
 
+export const ENVIRONMENT_URLS: Record<EnvironmentName, string> = {
+  QAS1: 'https://QAS1.com',
+  QAS2: 'https://QAS2.com',
+  STG_AME: 'https://STGAME.com',
+  STG_APA: 'https://STGAPA.com',
+  STG_EMA: 'https://STGEMA.com',
+  STG_CHN: 'https://STGCHN.com',
+  STG_CHZ: 'https://STGCHZ.com',
+  PROD_AME: 'https://PRDAME.com',
+  PROD_APA: 'https://PRDAPA.com',
+  PROD_EMA: 'https://PRDEMA.com',
+};
+
 export interface ExecutionTarget {
   suite: SuiteName;
   environment: EnvironmentName;
-  baseUrl?: string;
+  url: string;
 }
 
 function loadLocalEnvironmentFile(): void {
@@ -62,19 +75,16 @@ export function resolveExecutionTarget(): ExecutionTarget {
     throw new Error(`Suite "${suite}" is not configured to run in "${environment}".`);
   }
 
-  const environmentBaseUrl = process.env[`BASE_URL_${environment}`]?.trim();
-  const baseUrl = environmentBaseUrl || process.env.BASE_URL?.trim();
-  if (baseUrl) {
-    let parsedUrl: URL;
-    try {
-      parsedUrl = new URL(baseUrl);
-    } catch {
-      throw new Error(`Invalid base URL for ${environment}: "${baseUrl}".`);
-    }
-    if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
-      throw new Error(`Base URL for ${environment} must use HTTP or HTTPS.`);
-    }
+  const url = process.env[`ENV_URL_${environment}`]?.trim() || ENVIRONMENT_URLS[environment];
+  let parsedUrl: URL;
+  try {
+    parsedUrl = new URL(url);
+  } catch {
+    throw new Error(`Invalid URL for ${environment}: "${url}".`);
+  }
+  if (!['http:', 'https:'].includes(parsedUrl.protocol)) {
+    throw new Error(`URL for ${environment} must use HTTP or HTTPS.`);
   }
 
-  return { suite, environment, ...(baseUrl ? { baseUrl } : {}) };
+  return { suite, environment, url };
 }

@@ -12,7 +12,7 @@ test('Sample Test 3 using Feature 3 test data @smoke', async ({ loginPage, confi
 
 
     // 2. Navigate to the login page using your Page Object Model fixture
-  await loginPage.navigateTo(td_URL?.toString());
+  await loginPage.goto(td_URL?.toString());
   await page.waitForTimeout(15000);
 
 });

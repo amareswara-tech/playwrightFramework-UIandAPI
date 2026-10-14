@@ -116,7 +116,7 @@ const resolvedWorkersLimit = uniqueWorkerChannelsCount > 0
   ? Math.min(uniqueWorkerChannelsCount, 10) 
   : 1;
 
-console.log(`\n🌐 Execution target: ${executionTarget.suite} on ${executionTarget.environment}${executionTarget.baseUrl ? ` (${executionTarget.baseUrl})` : ''}.`);
+console.log(`\n🌐 Execution target: ${executionTarget.suite} on ${executionTarget.environment} (${executionTarget.url}).`);
 console.log(`⚙️  Playwright Core Orchestrator: Compiled ${dynamicProjects.length} sequential steps across [ ${uniqueWorkerChannelsCount} ] unique worker channels.`);
 console.log(`🚀 Thread Pool Controller: Allocating exactly [ ${resolvedWorkersLimit} ] parallel browser lanes (Ceiling Cap: 10).\n`);
 
@@ -136,7 +136,6 @@ export default defineConfig({
   use: {
     headless: false,
     trace: 'on-first-retry',
-    ...(executionTarget.baseUrl ? { baseURL: executionTarget.baseUrl } : {}),
   },
   projects: dynamicProjects
 });

@@ -22,7 +22,7 @@ test('Sample Test 1 using Feature 1 test data @smoke', async ({ loginPage, confi
   console.log('URL from Excel:', td_URL);
 
     // 2. Navigate to the login page using your Page Object Model fixture
-  await loginPage.navigateTo(td_URL?.toString());
+  await loginPage.goto(td_URL?.toString());
   await page.waitForTimeout(15000);
 
 });

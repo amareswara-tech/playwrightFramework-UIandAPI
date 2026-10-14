@@ -1,6 +1,5 @@
 // pages/login-page.ts
 import { type Locator, type Page } from '@playwright/test';
-import { resolveExecutionTarget } from '../config/execution-environment.js';
 
 export class LoginPage {
   // Define types for the page and locators
@@ -18,13 +17,11 @@ export class LoginPage {
   }
 
   // Action methods representing user behavior
-  async navigateTo(url?: string) {
-    const { baseUrl } = resolveExecutionTarget();
-    const targetUrl = baseUrl || url;
-    if (!targetUrl) {
-      throw new Error('No page URL was provided by the test data or environment configuration.');
+  async goto(url?: string) {
+    if (!url) {
+      throw new Error('A URL must be provided to goto.');
     }
-    await this.page.goto(targetUrl);
+    await this.page.goto(url);
   }
 
   async login(username: string, password: string) {
