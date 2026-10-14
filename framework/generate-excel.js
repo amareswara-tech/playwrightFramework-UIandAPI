@@ -1,9 +1,10 @@
-import fs from 'fs';
-import path from 'path';
+import fs from 'node:fs';
+import path from 'node:path';
 import ExcelJS from 'exceljs';
 
-const targetDir = '/Users/asra/Library/CloudStorage/OneDrive-Personal/Documents/playwrightFramwework/framework/tests/sampleTests';
-const outputFile = './playwright_test_suites.xlsx';
+const rootDir = path.resolve(import.meta.dirname, '..');
+const targetDir = path.resolve(rootDir, 'framework/tests');
+const outputFile = path.resolve(rootDir, 'playwright_test_suites.xlsx');
 
 function getFilesRecursively(dir) {
   let results = [];
@@ -14,7 +15,7 @@ function getFilesRecursively(dir) {
     const stat = fs.statSync(fullPath);
     if (stat && stat.isDirectory()) {
       results = results.concat(getFilesRecursively(fullPath));
-    } else if (file.endsWith('.ts') || file.endsWith('.js')) {
+    } else if (/\.(spec|test)\.(ts|js)$/.test(file)) {
       results.push(fullPath);
     }
   });
@@ -23,7 +24,8 @@ function getFilesRecursively(dir) {
 
 async function generateMultiSheetExcel() {
   console.log(`🔍 Deep scanning folder: ${targetDir}...`);
-  const files = getFilesRecursively(targetDir);
+  const files = getFilesRecursively(targetDir)
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
   
   const workbook = new ExcelJS.Workbook();
   const sheets = {
@@ -40,7 +42,9 @@ async function generateMultiSheetExcel() {
       { header: 'File Path', key: 'file', width: 50 },
       { header: 'Execution Status', key: 'status', width: 18 },
       { header: 'Worker Designation', key: 'worker', width: 20 },
-      { header: 'Execution Mode', key: 'mode', width: 18 }
+      { header: 'Execution Mode', key: 'mode', width: 18 },
+      { header: 'Last Run Result', key: 'lastResult', width: 18 },
+      { header: 'Last Run Environment', key: 'lastEnvironment', width: 22 }
     ];
     // Bold the header row visually
     sheet.getRow(1).font = { bold: true };
@@ -48,7 +52,7 @@ async function generateMultiSheetExcel() {
 
   files.forEach(filePath => {
     const content = fs.readFileSync(filePath, 'utf-8');
-    const relativePath = path.basename(filePath);
+    const relativePath = path.relative(rootDir, filePath).split(path.sep).join('/');
     
     // Regular expression captures test description content
     const testRegex = /(?:test|it|Scenario)\s*\(\s*['"`](.*?)['"`]/g;
@@ -61,20 +65,24 @@ async function generateMultiSheetExcel() {
       let targetSheet = sheets.Unassigned;
       
       // Categorize tests into sheets based on keywords or tags in the title
-      if (lowerTitle.includes('@smoke') || lowerTitle.includes('smoke')) {
+      if (/@smoke\b/.test(lowerTitle)) {
         targetSheet = sheets.Smoke;
-      } else if (lowerTitle.includes('@bat') || lowerTitle.includes('bat')) {
+      } else if (/@bat\b/.test(lowerTitle)) {
         targetSheet = sheets.BAT;
-      } else if (lowerTitle.includes('@regression') || lowerTitle.includes('regression')) {
+      } else if (/@regression\b/.test(lowerTitle)) {
         targetSheet = sheets.Regression;
       }
 
+      const workerDesignation = String(((targetSheet.rowCount - 1) % 3) + 1);
+
       targetSheet.addRow({
         name: testTitle,
-        file: `framework/tests/sampleTests/${relativePath}`,
+        file: relativePath,
         status: 'Yes',
-        worker: '1',
-        mode: 'Parallel'
+        worker: workerDesignation,
+        mode: 'Parallel',
+        lastResult: '',
+        lastEnvironment: ''
       });
     }
   });

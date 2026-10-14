@@ -12,7 +12,7 @@ const rootDir = process.cwd().endsWith('framework')
   : process.cwd();
 
 const excelPath = path.resolve(rootDir, 'playwright_test_suites.xlsx');
-const baseTestDir = path.resolve(rootDir, 'framework/tests/sampleTests');
+const baseTestDir = path.resolve(rootDir, 'framework/tests');
 const executionTarget = resolveExecutionTarget();
 
 interface SuiteRow {
@@ -50,8 +50,17 @@ function generateDynamicProjects(targetSuite: string): Project[] {
       if (status === 'yes' && workerRaw && filePath) {
         const workerNum = parseInt(workerRaw, 10);
         if (!isNaN(workerNum)) {
+          const absoluteTestPath = path.resolve(rootDir, filePath);
+          const relativeTestPath = path.relative(baseTestDir, absoluteTestPath);
+          if (relativeTestPath.startsWith('..') || path.isAbsolute(relativeTestPath)) {
+            throw new Error(`Test path must be inside ${baseTestDir}: ${filePath}`);
+          }
+          if (!fs.existsSync(absoluteTestPath)) {
+            throw new Error(`Test file listed in the ${targetSuite} worksheet was not found: ${filePath}`);
+          }
+
           if (!workerGroups[workerNum]) workerGroups[workerNum] = [];
-          workerGroups[workerNum].push(path.basename(filePath));
+          workerGroups[workerNum].push(relativeTestPath.split(path.sep).join('/'));
         }
       }
     });
@@ -64,11 +73,7 @@ function generateDynamicProjects(targetSuite: string): Project[] {
       if (!files) return;
 
       // Force chronological execution sort mapping inside the channel
-      files.sort((a, b) => {
-        if (a.includes('homepageValidation4') && b.includes('homepageValidation.')) return 1;
-        if (a.includes('homepageValidation3') && b.includes('homepageValidation2')) return 1;
-        return 0;
-      });
+      files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
 
       // Loop through sorted files and establish sequential dependency chains
       files.forEach((file, index) => {

@@ -164,8 +164,15 @@ class HtmlWorkerReporter implements Reporter {
       if (summaryFiles.length > 30) {
         const excessFiles = summaryFiles.slice(30);
         excessFiles.forEach(oldFile => {
-          fs.unlinkSync(oldFile.path);
-          console.log(`🧹 Cleaned up old report archive file: ${oldFile.name}`);
+          try {
+            fs.unlinkSync(oldFile.path);
+            console.log(`🧹 Cleaned up old report archive file: ${oldFile.name}`);
+          } catch (deleteError) {
+            const errorCode = deleteError && typeof deleteError === 'object' && 'code' in deleteError
+              ? deleteError.code
+              : undefined;
+            if (errorCode !== 'ENOENT') throw deleteError;
+          }
         });
       }
     } catch (cleanupError) {
