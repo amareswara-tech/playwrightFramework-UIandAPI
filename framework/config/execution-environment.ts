@@ -33,10 +33,14 @@ function loadLocalEnvironmentFile(): void {
   const rootDir = process.cwd().endsWith('framework')
     ? path.resolve(process.cwd(), '..')
     : process.cwd();
-  const envFilePath = path.resolve(rootDir, '.env');
-
-  if (fs.existsSync(envFilePath)) {
-    process.loadEnvFile(envFilePath);
+  // Load the framework's named local config first, while preserving support
+  // for the conventional .env filename. Existing pipeline/shell variables
+  // retain precedence because process.loadEnvFile does not overwrite them.
+  for (const fileName of ['execution.env', '.env']) {
+    const envFilePath = path.resolve(rootDir, fileName);
+    if (fs.existsSync(envFilePath)) {
+      process.loadEnvFile(envFilePath);
+    }
   }
 }
 

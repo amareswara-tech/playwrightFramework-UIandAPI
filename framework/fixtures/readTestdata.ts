@@ -4,6 +4,7 @@ import path from 'path';
 import { test as baseTest } from '../fixtures/baseTest.js'; 
 import { convertExcelToLookupJson } from '../utils/readExcel.js';
 import type { SheetConfigLookup } from '../utils/readExcel.js';
+import { resolveExecutionTarget } from '../config/execution-environment.js';
 
 type MyFixtures = {
   configData: SheetConfigLookup;
@@ -35,6 +36,12 @@ export const test = baseTest.extend<MyFixtures>({
         // No worker checking code here! The config file handles the routing via projects.
       }
     }
+
+    // Open the selected environment first. Each test then performs its own
+    // loginPage.goto(td_URL), navigating from the environment landing page to
+    // the URL supplied by the test data.
+    const { url: environmentUrl } = resolveExecutionTarget();
+    await page.goto(environmentUrl);
 
     await use(page);
   },

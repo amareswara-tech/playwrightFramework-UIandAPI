@@ -12,6 +12,7 @@ playwright/.auth/
 .env
 .env.*
 !.env.example
+execution.env
 *.pem
 *.key
 credentials.json
