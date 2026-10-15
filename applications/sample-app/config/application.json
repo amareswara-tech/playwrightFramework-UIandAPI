@@ -1,0 +1,25 @@
+{
+  "name": "sample-app",
+  "paths": {
+    "tests": "tests",
+    "testData": "test-data/sampleTestData.xlsx",
+    "suiteMatrix": "config/test_suites.xlsx"
+  },
+  "suiteEnvironments": {
+    "BAT": ["QAS1", "QAS2", "STG_AME", "STG_EMA", "STG_APA", "STG_CHN", "STG_CHZ"],
+    "Smoke": ["STG_AME", "STG_EMA", "STG_APA", "PROD_AME", "PROD_APA", "PROD_EMA"],
+    "Regression": ["QAS1", "QAS2"]
+  },
+  "environmentUrls": {
+    "QAS1": "https://QAS1.com",
+    "QAS2": "https://QAS2.com",
+    "STG_AME": "https://STGAME.com",
+    "STG_APA": "https://STGAPA.com",
+    "STG_EMA": "https://STGEMA.com",
+    "STG_CHN": "https://STGCHN.com",
+    "STG_CHZ": "https://STGCHZ.com",
+    "PROD_AME": "https://PRDAME.com",
+    "PROD_APA": "https://PRDAPA.com",
+    "PROD_EMA": "https://PRDEMA.com"
+  }
+}

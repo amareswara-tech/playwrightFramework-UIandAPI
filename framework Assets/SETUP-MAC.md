@@ -13,37 +13,23 @@ npm -v
 
 ## 2. Framework Creation Steps
 
-### Step 1: Create the Project Directory
-Open **Terminal** and run the following commands to create your workspace:
+### Step 1: Install Repository Dependencies
+From the repository root, install the pinned dependencies and Playwright browser:
 ```bash
-mkdir playwright-excel-framework
-cd playwright-excel-framework
+npm ci
+npx playwright install chromium
 ```
 
-### Step 2: Initialize Playwright Engine
-Run the native Playwright initializer:
-```bash
-npm init playwright@latest
-```
-**Select the following configuration prompts:**
-* Choose **JavaScript** (or TypeScript depending on choice)
-* Where to put your end-to-end tests: **tests**
-* Add a GitHub Actions workflow? **false** (we use a custom CI pipeline script)
-* Install Playwright browsers? **true**
+### Step 2: Add an Application
+Each application gets its own folder under `applications/` (up to ten). Use `sample-app` as the template for the expected config, fixtures, pages, data, and tests structure. Set its `paths`, suite/environment map, and base URLs in `config/application.json`.
 
-### Step 3: Install Excel Support
-Install the SheetJS dependency to handle `.xlsx` file manipulation:
+For a new application, create its directories like this:
 ```bash
-npm install xlsx
-```
-
-### Step 4: Generate Page Object and Data Directories
-Run a combined recursive command to establish your custom directories:
-```bash
-mkdir -p src/pages src/utils src/test-data
+mkdir -p applications/my-app/config applications/my-app/fixtures applications/my-app/pages applications/my-app/test-data applications/my-app/tests
 ```
 
 ## 3. Execution Commands
-* **Run all tests:** `npx playwright test`
-* **Run in interactive UI Mode:** `npx playwright test --ui`
-* **View execution HTML reports:** `npx playwright show-report`
+* **Run Smoke:** `npm run test:smoke -- --application my-app`
+* **Run in interactive UI Mode:** `APPLICATION=my-app npx playwright test --ui`
+* **Generate the app's suite matrix:** `npm run matrix:generate -- --application my-app`
+* **Reports and traces:** `artifacts/my-app/`

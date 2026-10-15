@@ -13,37 +13,23 @@ npm -v
 
 ## 2. Framework Creation Steps
 
-### Step 1: Create the Project Directory
-Open **PowerShell** (as Administrator is recommended to avoid permission restrictions) and execute:
+### Step 1: Install Repository Dependencies
+From the repository root, install the pinned dependencies and Playwright browser:
 ```powershell
-mkdir playwright-excel-framework
-cd playwright-excel-framework
+npm ci
+npx playwright install chromium
 ```
 
-### Step 2: Initialize Playwright Engine
-Run the native Playwright initializer inside your active directory location:
-```powershell
-npm init playwright@latest
-```
-**Select the following configuration prompts:**
-* Choose **JavaScript**
-* Where to put your end-to-end tests: **tests**
-* Add a GitHub Actions workflow? **false**
-* Install Playwright browsers? **true**
+### Step 2: Add an Application
+Each application gets its own folder under `applications/` (up to ten). Use `sample-app` as the template for the expected config, fixtures, pages, data, and tests structure. Set its `paths`, suite/environment map, and base URLs in `config/application.json`.
 
-### Step 3: Install Excel Support
-Install the SheetJS framework dependency:
+For a new application, create its directories like this:
 ```powershell
-npm install xlsx
-```
-
-### Step 4: Generate Page Object and Data Directories
-Execute the `New-Item` utility to create the decoupled architecture structure safely on Windows:
-```powershell
-New-Item -ItemType Directory -Force -Path "src\pages", "src\utils", "src\test-data"
+New-Item -ItemType Directory -Force -Path "applications\my-app\config", "applications\my-app\fixtures", "applications\my-app\pages", "applications\my-app\test-data", "applications\my-app\tests"
 ```
 
 ## 3. Execution Commands
-* **Run all tests:** `npx playwright test`
-* **Run in interactive UI Mode:** `npx playwright test --ui`
-* **View execution HTML reports:** `npx playwright show-report`
+* **Run Smoke:** `npm run test:smoke -- --application my-app`
+* **Run in interactive UI Mode:** `$env:APPLICATION="my-app"; npx playwright test --ui`
+* **Generate the app's suite matrix:** `npm run matrix:generate -- --application my-app`
+* **Reports and traces:** `artifacts\my-app\`

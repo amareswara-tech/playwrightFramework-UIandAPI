@@ -55,34 +55,36 @@ If you skip PI and push straight to `main`, teammates can lose visibility, break
 
 ---
 
+Paths under `applications/<app-id>/` use the application folder name; `sample-app` is the example configured in this repository.
+
 ## 3. What this team will typically change
 
 | Change type | Typical files | Who reviews in PI |
 |---|---|---|
-| New Page Object | `framework/pages/*.ts` | Another engineer: locators, method names, no hardcoded secrets |
+| New Page Object | `applications/<app-id>/pages/*.ts` | Another engineer: locators, method names, no hardcoded secrets |
 | Update existing Page | same | Reviewer checks you did not break other tests using that page |
-| New test spec | `framework/tests/**/*.spec.ts` | Reviewer checks fixtures, data keys, suite tags (`@smoke`, `@bat`, `@regression`) |
-| Test data | `testData/*.xlsx` | Reviewer checks sheet names (`Feature N`) still match specs |
-| Suite matrix | `playwright_test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
-| Framework infra | `playwright.config.ts`, `framework/fixtures/`, `framework/infra/` | Treat as high-risk; needs extra PI attention |
+| New test spec | `applications/<app-id>/tests/**/*.spec.ts` | Reviewer checks fixtures, data keys, suite tags (`@smoke`, `@bat`, `@regression`) |
+| Test data | `applications/<app-id>/test-data/*.xlsx` | Reviewer checks sheet names (`Feature N`) still match specs |
+| Suite matrix | `applications/<app-id>/config/test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
+| Framework infra | `playwright.config.ts`, `framework/playwright/`, `framework/core/`, `framework/adapters/`, `framework/reporters/` | Treat as high-risk; needs extra PI attention |
 
 After adding specs, regenerate the matrix:
 
 ```bash
-node framework/generate-excel.js
+npm run matrix:generate -- --application sample-app
 ```
 
-Include the updated `playwright_test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
+Include the updated `applications/<app-id>/config/test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
 
 ---
 
 ## 4. Golden rules
 
-1. **Never commit** `node_modules/`, `test-results/`, `playwright-report/`, `.env`, passwords, or API keys.
+1. **Never commit** `node_modules/`, `artifacts/`, `.env`, passwords, or API keys.
 2. **Never push to `main`.** Always use a branch + PR + PI.
 3. **One purpose per branch.** Example: “add cart page + cart smoke tests”, not “fix login and also rewrite reporter”.
 4. **Pull latest `main` before you start** and again before you open the PR.
-5. **Run the suite locally** (`npx playwright test`) before you request PI.
+5. **Run the suite locally** (`npm run test:smoke -- --application sample-app`) before you request PI.
 6. **Do not commit Last Run Result noise** unless the PR is specifically about the Excel matrix. Prefer committing matrix *structure* (new rows for new tests), not random local run colours.
 7. **Ask for PI from someone who did not write the change.**
 
@@ -143,17 +145,17 @@ git checkout -b fix/login-locator
 
 Typical order for this framework:
 
-1. Add or update `framework/pages/yourPage.ts`
-2. Wire the page into `framework/fixtures/baseTest.ts` if a new fixture is needed
-3. Add spec(s) under `framework/tests/...`
-4. Add/update Excel data in `testData/`
-5. Run `node framework/generate-excel.js` if new tests were added
-6. Set **Execution Status** and **Worker Designation** in `playwright_test_suites.xlsx`
+1. Add or update `applications/<app-id>/pages/yourPage.ts`
+2. Wire app-specific pages and fixtures through `applications/<app-id>/fixtures/applicationFixtures.ts`
+3. Add spec(s) under `applications/<app-id>/tests/...`
+4. Add/update Excel data in `applications/<app-id>/test-data/`
+5. Run `npm run matrix:generate -- --application sample-app` if new tests were added
+6. Set **Execution Status** and **Worker Designation** in `applications/<app-id>/config/test_suites.xlsx`
 7. Run tests:
 
 ```bash
-npx playwright test
-SUITE=Regression npx playwright test
+npm run test:smoke -- --application sample-app
+npm run test:regression -- --application sample-app
 ```
 
 ### Step D — See what you changed
@@ -166,7 +168,7 @@ git diff
 ### Step E — Commit (save a snapshot locally)
 
 ```bash
-git add framework/pages/cartPage.ts framework/tests/sampleTests/cart.spec.ts playwright_test_suites.xlsx
+git add applications/sample-app/pages/cartPage.ts applications/sample-app/tests/cart.spec.ts applications/sample-app/config/test_suites.xlsx
 git commit -m "$(cat <<'EOF'
 Add cart page object and smoke coverage for checkout entry.
 
@@ -223,7 +225,7 @@ The author **cannot PI-approve their own PR** for this project.
 
 **B. Framework routing**
 
-- [ ] New spec file path is in `playwright_test_suites.xlsx`
+- [ ] New spec file path is in `applications/<app-id>/config/test_suites.xlsx`
 - [ ] Suite sheet is correct (Smoke / Regression / BAT / General)
 - [ ] `Execution Status` is `yes` only for tests that should run
 - [ ] `Worker Designation` does not accidentally serialize unrelated tests on one worker unless required
@@ -233,7 +235,7 @@ The author **cannot PI-approve their own PR** for this project.
 
 - [ ] No passwords, tokens, or personal data in specs or Excel
 - [ ] `.gitignore` still excludes reports, `node_modules`, `.env`
-- [ ] `playwright.config.ts` / reporter / global-setup touched only if needed
+- [ ] `playwright.config.ts` / shared config factory / reporter / global-setup touched only if needed
 
 **D. Evidence**
 
@@ -336,14 +338,14 @@ Fix any conflicts, run tests, push.
 
 Common hot files:
 
-- `framework/fixtures/baseTest.ts`
-- `playwright_test_suites.xlsx`
+- `framework/core/fixtures/baseTest.ts`
+- `applications/<app-id>/config/test_suites.xlsx`
 - `playwright.config.ts`
 
 Excel files are binary-ish; Git often **cannot merge them automatically**. For the suite matrix:
 
 1. Agree who owns the Excel update in that PR
-2. Or regenerate with `node framework/generate-excel.js` after merging `main`, then re-apply Execution Status / Worker Designation
+2. Or regenerate with `npm run matrix:generate -- --application sample-app` after merging `main`, then re-apply Execution Status / Worker Designation
 
 For TypeScript conflicts, Git marks the file:
 
@@ -402,8 +404,8 @@ Teammates should:
 
 ## 14. What **not** to put in Git
 
-- HTML reports (`playwright-report/`) — generated each run
-- `test-results/` traces and videos
+- HTML reports (`artifacts/<app-id>/playwright-report/`) — generated each run
+- `artifacts/<app-id>/test-results/` traces and videos
 - `node_modules/`
 - `.env` and credentials
 - Personal one-off Excel copies named `copy 28`
@@ -413,8 +415,8 @@ Teammates should:
 - `framework/` source
 - `playwright.config.ts`
 - `package.json` / `package-lock.json`
-- `testData/sampleTestData.xlsx`
-- `playwright_test_suites.xlsx` (the control plane)
+- `applications/<app-id>/test-data/sampleTestData.xlsx`
+- `applications/<app-id>/config/test_suites.xlsx` (the control plane)
 - This document
 
 ---

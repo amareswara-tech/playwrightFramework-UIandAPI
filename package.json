@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node framework/cli/run-playwright.js",
+    "test:smoke": "node framework/cli/run-playwright.js --suite Smoke",
+    "test:regression": "node framework/cli/run-playwright.js --suite Regression",
+    "test:bat": "node framework/cli/run-playwright.js --suite BAT",
+    "matrix:generate": "node framework/cli/generate-suite-matrix.js",
+    "typecheck": "tsc --noEmit --pretty false"
   },
   "keywords": [],
   "author": "",
