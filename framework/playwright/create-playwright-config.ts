@@ -11,6 +11,8 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
     repositoryRoot: application.repositoryRoot,
     testDir: application.testDir,
     matrixPath: application.suiteMatrixPath,
+    workerChannels: process.env.WORKER_CHANNELS,
+    vmSlot: process.env.VM_SLOT,
   });
 
   process.env.APPLICATION = application.applicationId;

@@ -7,7 +7,7 @@ const repositoryRoot = path.resolve(import.meta.dirname, '../..');
 loadLocalEnvironmentFiles(repositoryRoot);
 
 function readArguments(args) {
-  const options = { applicationId: undefined, suite: undefined, environment: undefined, playwrightArgs: [] };
+  const options = { applicationId: undefined, suite: undefined, environment: undefined, workerChannels: undefined, vmSlot: undefined, playwrightArgs: [] };
   for (let index = 0; index < args.length; index += 1) {
     const argument = args[index];
     const [key, inlineValue] = argument.split('=', 2);
@@ -23,6 +23,14 @@ function readArguments(args) {
     } else if (['--environment', '--target-env'].includes(key)) {
       if (!nextValue || nextValue.startsWith('--')) throw new Error(`${key} requires an environment name.`);
       options.environment = nextValue;
+      if (inlineValue === undefined) index += 1;
+    } else if (key === '--worker-channels') {
+      if (!nextValue || nextValue.startsWith('--')) throw new Error('--worker-channels requires a comma-separated list of Worker numbers.');
+      options.workerChannels = nextValue;
+      if (inlineValue === undefined) index += 1;
+    } else if (key === '--vm-slot') {
+      if (!nextValue || nextValue.startsWith('--') || !nextValue.trim()) throw new Error('--vm-slot requires a VM slot name from the execution sheet.');
+      options.vmSlot = nextValue.trim();
       if (inlineValue === undefined) index += 1;
     } else if (argument === '--help' || argument === '-h') {
       options.help = true;
@@ -42,7 +50,7 @@ function normalize(value) {
 async function run() {
   const options = readArguments(process.argv.slice(2));
   if (options.help) {
-    console.log('Usage: npm test -- [--application <id>] [--suite <name>] [--environment <name>] [Playwright options]');
+    console.log('Usage: npm test -- [--application <id>] [--suite <name>] [--environment <name>] [--worker-channels <n,...>] [--vm-slot <name>] [Playwright options]');
     return;
   }
 
@@ -78,6 +86,8 @@ async function run() {
       APPLICATION: application.applicationId,
       SUITE: suite,
       TARGET_ENV: environment,
+      WORKER_CHANNELS: options.workerChannels ?? process.env.WORKER_CHANNELS,
+      VM_SLOT: options.vmSlot ?? process.env.VM_SLOT,
     },
     stdio: 'inherit',
   });

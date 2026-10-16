@@ -21,7 +21,8 @@ export class LoginPage {
     if (!url) {
       throw new Error('A URL must be provided to goto.');
     }
-    await this.page.goto(url);
+    // Wait only for the initial DOM structure to load
+    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
   }
 
   async login(username: string, password: string) {

@@ -7,6 +7,6 @@ test('Sample Test 5 using Feature 5 test data @smoke', async ({ loginPage, confi
   const td_URL = featureData?.['URL'];
   console.log('URL from Excel:', td_URL);
   await loginPage.goto(td_URL?.toString());
-  await page.waitForTimeout(7500);
+  await page.waitForTimeout(10500);
 
 });

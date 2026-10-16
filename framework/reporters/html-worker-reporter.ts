@@ -1,7 +1,8 @@
-import type { Reporter, TestCase, TestResult } from '@playwright/test/reporter';
+import type { FullConfig, Reporter, Suite, TestCase, TestResult } from '@playwright/test/reporter';
 import * as fs from 'fs';
 import * as path from 'path';
 import ExcelJS from 'exceljs';
+import { readWorkbook } from '../adapters/excel/read-workbook.js';
 
 interface WorkerTestEntry {
   title: string;
@@ -51,26 +52,33 @@ class HtmlWorkerReporter implements Reporter {
     this.options = options;
   }
 
+  private workerNameFor(test: TestCase): string {
+    const projectName = test.parent?.project()?.name ?? '';
+    if (projectName.startsWith('Worker_')) {
+      const workerNumber = projectName.split('_')[1];
+      if (workerNumber) return `Excel Worker ${workerNumber}`;
+    }
+    return 'General Workspace';
+  }
+
+  onBegin(_config: FullConfig, suite: Suite) {
+    // Seed all selected tests as skipped so tests Playwright does not start
+    // (for example, because a prior ordered step failed) remain in summaries.
+    for (const test of suite.allTests()) {
+      const workerName = this.workerNameFor(test);
+      this.workerResults[workerName] ??= {};
+      this.workerResults[workerName]![test.id] = {
+        title: test.title,
+        file: path.basename(test.location.file),
+        status: 'skipped',
+        duration: '0.00s',
+        error: null,
+      };
+    }
+  }
+
   onTestEnd(test: TestCase, result: TestResult) {
-    let projectName = 'Default_Worker';
-    
-    if (test && test.parent) {
-      const projectConfig = test.parent.project();
-      if (projectConfig && projectConfig.name) {
-        projectName = projectConfig.name;
-      }
-    }
-    
-    let workerName = 'General Workspace';
-    if (projectName && projectName.includes('Worker_')) {
-      const parts = projectName.split('_'); 
-      if (Array.isArray(parts) && parts.length > 1) {
-        const workerNumber = parts[1]; 
-        if (workerNumber !== undefined) {
-          workerName = `Excel Worker ${workerNumber}`;
-        }
-      }
-    }
+    const workerName = this.workerNameFor(test);
 
     if (!this.workerResults[workerName]) {
       this.workerResults[workerName] = {};
@@ -78,10 +86,7 @@ class HtmlWorkerReporter implements Reporter {
 
     const errorMessage = result && result.error && result.error.message ? result.error.message : null;
 
-    const rawTitle = test.title || 'Untitled Test Scenario';
-    const cleanTitle = rawTitle.includes('›') 
-      ? rawTitle.split('›').pop()?.trim() || rawTitle 
-      : rawTitle;
+    const cleanTitle = test.title || 'Untitled Test Scenario';
 
     this.workerResults[workerName]![test.id] = {
       title: cleanTitle,
@@ -220,16 +225,24 @@ class HtmlWorkerReporter implements Reporter {
     if (fs.existsSync(excelPath)) {
       try {
         const workbook = new ExcelJS.Workbook();
-        await workbook.xlsx.readFile(excelPath);
+        await readWorkbook(workbook, excelPath);
         
         const targetSuite = suiteName;
         const worksheet = workbook.getWorksheet(targetSuite);
         
         if (worksheet && allResults.length > 0) {
-          worksheet.getCell(1, 6).value = 'Last Run Result';
-          worksheet.getCell(1, 6).font = { bold: true };
-          worksheet.getCell(1, 7).value = 'Last Run Environment';
-          worksheet.getCell(1, 7).font = { bold: true };
+          const headerColumns = new Map<string, number>();
+          worksheet.getRow(1).eachCell((cell, columnNumber) => {
+            headerColumns.set(cell.text.trim().toLowerCase(), columnNumber);
+          });
+          const testNameColumn = headerColumns.get('test name') ?? 1;
+          const filePathColumn = headerColumns.get('file path') ?? 2;
+          const resultColumn = headerColumns.get('last run result') ?? worksheet.columnCount + 1;
+          const environmentColumn = headerColumns.get('last run environment') ?? Math.max(worksheet.columnCount, resultColumn) + 1;
+          worksheet.getCell(1, resultColumn).value = 'Last Run Result';
+          worksheet.getCell(1, resultColumn).font = { bold: true };
+          worksheet.getCell(1, environmentColumn).value = 'Last Run Environment';
+          worksheet.getCell(1, environmentColumn).font = { bold: true };
 
           const flatResults = new Map<string, string>();
           
@@ -243,16 +256,16 @@ class HtmlWorkerReporter implements Reporter {
           worksheet.eachRow((row, rowNumber) => {
             if (rowNumber === 1) return; 
             
-            const testNameValue = row.getCell(1).text;
-            const filePathValue = row.getCell(2).text;
+            const testNameValue = row.getCell(testNameColumn).text;
+            const filePathValue = row.getCell(filePathColumn).text;
             if (testNameValue && filePathValue) {
               const resultKey = `${normalizeFileName(filePathValue)}::${normalizeTitle(testNameValue)}`;
               const testStatusResult = flatResults.get(resultKey);
 
               if (testStatusResult) {
-                const cell = row.getCell(6);
+                const cell = row.getCell(resultColumn);
                 cell.value = testStatusResult;
-                row.getCell(7).value = environment;
+                row.getCell(environmentColumn).value = environment;
                 
                 cell.fill = {
                   type: 'pattern',

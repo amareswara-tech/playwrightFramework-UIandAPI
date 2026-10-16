@@ -105,7 +105,7 @@ For local runs, values can be placed in the root `execution.env` or `.env` file.
 
 1. `framework/cli/run-playwright.js` loads local environment files, parses the app/suite/environment options, selects the application, validates the target, and launches Playwright with the resolved values.
 2. The root `playwright.config.ts` loads the selected application's manifest and calls `framework/playwright/create-playwright-config.ts`.
-3. The config factory reads the selected application's suite matrix, creates one Playwright project per enabled test file, and assigns project dependencies within each worker channel.
+3. The config factory reads the selected application's suite matrix, optionally filters rows by VM slot and Worker channel, creates one Playwright project per enabled test file, and assigns project dependencies in each worker's execution order.
 4. `framework/adapters/excel/global-setup.ts` reads the matrix sheets and publishes a routing map for the fixtures.
 5. The application's fixture extends the shared Playwright fixture, loads that app's test data, creates app page objects, and navigates each test page to the resolved environment base URL before handing it to the test.
 6. Playwright runs independent worker channels concurrently. Files assigned to the same worker channel execute in ordered dependent steps. The active worker count is capped at ten.
@@ -113,15 +113,20 @@ For local runs, values can be placed in the root `execution.env` or `.env` file.
 
 ## 6. Suite matrix and scheduling
 
-The suite matrix is located at `applications/<application-id>/config/test_suites.xlsx` unless the manifest specifies another in-app path. Each suite worksheet contains test names, repository-relative spec paths, execution status, worker designation, and execution mode. The reporter also maintains the last-run result and environment columns.
+The suite matrix is located at `applications/<application-id>/config/test_suites.xlsx` unless the manifest specifies another in-app path. The scheduling columns appear in this order: `Worker`, `Execution Order`, and `VM`. They are followed by `Execution Mode`, `Last Run Result`, and `Last Run Environment`, after the test name, file path, and execution status columns.
+
+`Worker` identifies a logical execution lane. Tests in one Worker run in ascending `Execution Order`; different Workers can run in parallel on the same machine. `VM` is an optional, provider-neutral machine slot label. It can identify a cloud host, physical machine, Azure VM, AWS VM, or another runner. Leave VM cells blank for local execution: Worker lanes and their ordering still apply on that single machine.
+
+For distributed execution, assign every enabled row to a VM slot and keep all rows for a Worker on the same VM. Start the same app and suite on each machine with that machine's slot, for example `--vm-slot VM1`. The runner filters the suite matrix to the matching VM while preserving Worker concurrency and order. VM names are plain labels; the framework does not provision or connect to remote machines.
 
 At Playwright config creation, the shared Excel adapter:
 
 - Reads the worksheet matching the selected suite.
 - Validates its required columns and test file paths.
 - Includes rows whose `Execution Status` is `Yes`.
-- Groups selected files by `Worker Designation` and orders files within each group.
+- Groups selected files by `Worker` and orders them by `Execution Order` (legacy sheets with `Worker Designation` and no `Execution Order` retain filename ordering).
 - Creates a dependency chain for the files in each worker group, allowing different groups to run concurrently.
+- Applies `--worker-channels` and optional `--vm-slot` filters. A VM-filtered run requires VM assignments for all enabled rows and one VM slot per Worker.
 
 The matrix generator (`npm run matrix:generate`) scans an application's spec files and uses suite tags in test titles to create the suite worksheets. Review the generated statuses, worker assignments, and paths before execution. Tests can opt into the matrix's `Execution Mode` behavior by calling the application's `checkExcelExecutionMode(...)` fixture helper.
 
@@ -161,6 +166,15 @@ npm run test:bat -- --application sample-app
 
 # Forward a Playwright option, such as headed mode
 npm run test:smoke -- --application sample-app --environment STG_AME --headed
+
+# Run locally using Worker and Execution Order; VM assignments are optional
+npm run test:smoke -- --application sample-app --environment STG_AME
+
+# Run only work assigned to VM1 on this machine
+npm run test:smoke -- --application sample-app --environment STG_AME --vm-slot VM1
+
+# Optionally narrow that VM run to selected Worker lanes
+npm run test:smoke -- --application sample-app --environment STG_AME --vm-slot VM1 --worker-channels 1,3
 
 # Regenerate this app's suite matrix from its spec files
 npm run matrix:generate -- --application sample-app

@@ -50,7 +50,9 @@ async function generateSuiteMatrix() {
       { header: 'Test Name', key: 'name', width: 40 },
       { header: 'File Path', key: 'file', width: 60 },
       { header: 'Execution Status', key: 'status', width: 18 },
-      { header: 'Worker Designation', key: 'worker', width: 20 },
+      { header: 'Worker', key: 'worker', width: 12 },
+      { header: 'Execution Order', key: 'executionOrder', width: 18 },
+      { header: 'VM', key: 'vm', width: 24 },
       { header: 'Execution Mode', key: 'mode', width: 18 },
       { header: 'Last Run Result', key: 'lastResult', width: 18 },
       { header: 'Last Run Environment', key: 'lastEnvironment', width: 22 },
@@ -60,6 +62,7 @@ async function generateSuiteMatrix() {
 
   const files = getFilesRecursively(application.testDir)
     .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  const executionOrdersBySheet = new Map();
   for (const filePath of files) {
     const content = fs.readFileSync(filePath, 'utf8');
     const relativePath = path.relative(repositoryRoot, filePath).split(path.sep).join('/');
@@ -73,11 +76,17 @@ async function generateSuiteMatrix() {
       const sheet = suite ? sheets[suite] : generalSheet;
       if (!sheet) continue;
       const worker = String(((sheet.rowCount - 1) % 3) + 1);
+      const workerOrders = executionOrdersBySheet.get(sheet) ?? new Map();
+      const executionOrder = (workerOrders.get(worker) ?? 0) + 1;
+      workerOrders.set(worker, executionOrder);
+      executionOrdersBySheet.set(sheet, workerOrders);
       sheet.addRow({
         name: testName,
         file: relativePath,
         status: 'Yes',
         worker,
+        executionOrder,
+        vm: '',
         mode: 'Parallel',
         lastResult: '',
         lastEnvironment: '',
