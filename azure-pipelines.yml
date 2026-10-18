@@ -1,0 +1,74 @@
+# Starter pipeline
+# Start with a minimal pipeline that you can customize to build and deploy your code.
+# Add steps that build, run tests, deploy, and more:
+# https://aka.ms/yaml
+
+trigger: none
+pr: none
+
+parameters:
+- name: suite
+  displayName: Test suite
+  type: string
+  default: Smoke
+  values:
+  - Smoke
+  - BAT
+  - Regression
+
+- name: targetEnvironment
+  displayName: Target environment
+  type: string
+  default: STG_AME
+  values:
+  - QAS1
+  - QAS2
+  - STG_AME
+  - STG_EMA
+  - STG_APA
+  - STG_CHN
+  - STG_CHZ
+  - PROD_AME
+  - PROD_APA
+  - PROD_EMA
+
+variables:
+  APPLICATION: sample-app
+
+pool:
+  name: YOUR_AGENT_POOL_NAME
+
+steps:
+- checkout: self
+
+- script: |
+    node --version
+    npm --version
+    npm ci
+  displayName: Install dependencies
+
+- script: npx playwright install chromium
+  displayName: Install Playwright Chromium
+
+- script: npm run typecheck
+  displayName: Type-check framework
+
+- script: >
+    npm test -- --application "$(APPLICATION)"
+    --suite "${{ parameters.suite }}"
+    --environment "${{ parameters.targetEnvironment }}"
+  displayName: Run selected suite
+
+- task: PublishPipelineArtifact@1
+  condition: always()
+  inputs:
+    targetPath: '$(Build.SourcesDirectory)/artifacts/sample-app'
+    artifact: playwright-results
+    publishLocation: pipeline
+
+- task: PublishPipelineArtifact@1
+  condition: always()
+  inputs:
+    targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/test_suites.xlsx'
+    artifact: suite-matrix-results
+    publishLocation: pipeline
