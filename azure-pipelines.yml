@@ -36,16 +36,6 @@ parameters:
 variables:
   APPLICATION: sample-app
   VM_SLOT: VM1
-  ENV_URL_QAS1: https://QAS1.com
-  ENV_URL_QAS2: https://QAS2.com
-  ENV_URL_STG_AME: https://STGAME.com
-  ENV_URL_STG_APA: https://STGAPA.com
-  ENV_URL_STG_EMA: https://STGEMA.com
-  ENV_URL_STG_CHN: https://STGCHN.com
-  ENV_URL_STG_CHZ: https://STGCHZ.com
-  ENV_URL_PROD_AME: https://PRDAME.com
-  ENV_URL_PROD_APA: https://PRDAPA.com
-  ENV_URL_PROD_EMA: https://PRDEMA.com
 
 pool:
   name: Playwright-Azure-Windows-VM
@@ -78,16 +68,6 @@ steps:
     env:
       CI: 'true'
       PLAYWRIGHT_HEADLESS: ${{ parameters.headless }}
-      ENV_URL_QAS1: $(ENV_URL_QAS1)
-      ENV_URL_QAS2: $(ENV_URL_QAS2)
-      ENV_URL_STG_AME: $(ENV_URL_STG_AME)
-      ENV_URL_STG_APA: $(ENV_URL_STG_APA)
-      ENV_URL_STG_EMA: $(ENV_URL_STG_EMA)
-      ENV_URL_STG_CHN: $(ENV_URL_STG_CHN)
-      ENV_URL_STG_CHZ: $(ENV_URL_STG_CHZ)
-      ENV_URL_PROD_AME: $(ENV_URL_PROD_AME)
-      ENV_URL_PROD_APA: $(ENV_URL_PROD_APA)
-      ENV_URL_PROD_EMA: $(ENV_URL_PROD_EMA)
 
   - task: PublishPipelineArtifact@1
     displayName: Publish test reports and traces

@@ -33,7 +33,7 @@ export function resolveExecutionTarget(
     throw new Error(`Suite "${suite}" for application "${application.name}" is not configured to run in "${environment}".`);
   }
 
-  const url = process.env[`ENV_URL_${environment}`]?.trim() || application.environmentUrls[environment];
+  const url = application.environmentUrls[environment];
   if (!url) throw new Error(`No base URL is configured for ${environment} in application "${application.name}".`);
   let parsedUrl: URL;
   try {

@@ -97,9 +97,9 @@ The execution target is selected using:
 - `APPLICATION` or `--application` to choose an app when more than one is configured.
 - `SUITE` or `--suite` to choose a suite. The shared runner defaults to `Smoke`.
 - `TARGET_ENV` or `--environment` to choose an allowed environment. The shared runner defaults to the first environment listed for the selected suite.
-- `ENV_URL_<ENVIRONMENT>` as an optional base URL override, such as `ENV_URL_STG_AME`.
+- The base URL always comes from the selected application's `environmentUrls` map. Pipeline and local environment variables select `TARGET_ENV`; they do not override the URL.
 
-For local runs, values can be placed in the root `execution.env` or `.env` file. Pipeline variables can provide the same environment values. Keep credentials and secrets in an appropriate secret store rather than in the application manifest.
+For local runs, values can be placed in the root `execution.env` or `.env` file. Pipeline variables can provide the suite and environment selection. Keep credentials and secrets in an appropriate secret store rather than in the application manifest.
 
 ## 5. Execution flow
 
