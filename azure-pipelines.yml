@@ -61,6 +61,9 @@ steps:
   - script: npx playwright install chromium
     displayName: Install Playwright Chromium
 
+  - script: if not exist "artifacts\sample-app" mkdir "artifacts\sample-app"
+    displayName: Prepare artifact directory
+
   - script: >-
       npm test -- --application "$(APPLICATION)"
       --suite "${{ parameters.suite }}"
