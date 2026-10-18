@@ -1,74 +1,97 @@
-# Starter pipeline
-# Start with a minimal pipeline that you can customize to build and deploy your code.
-# Add steps that build, run tests, deploy, and more:
-# https://aka.ms/yaml
-
+# Manually queued pipeline for running framework suites on the self-hosted Windows VM.
 trigger: none
 pr: none
 
 parameters:
-- name: suite
-  displayName: Test suite
-  type: string
-  default: Smoke
-  values:
-  - Smoke
-  - BAT
-  - Regression
+  - name: suite
+    displayName: Test suite
+    type: string
+    default: Smoke
+    values:
+      - Smoke
+      - BAT
+      - Regression
 
-- name: targetEnvironment
-  displayName: Target environment
-  type: string
-  default: STG_AME
-  values:
-  - QAS1
-  - QAS2
-  - STG_AME
-  - STG_EMA
-  - STG_APA
-  - STG_CHN
-  - STG_CHZ
-  - PROD_AME
-  - PROD_APA
-  - PROD_EMA
+  - name: targetEnvironment
+    displayName: Target environment
+    type: string
+    default: STG_AME
+    values:
+      - QAS1
+      - QAS2
+      - STG_AME
+      - STG_EMA
+      - STG_APA
+      - STG_CHN
+      - STG_CHZ
+      - PROD_AME
+      - PROD_APA
+      - PROD_EMA
 
 variables:
   APPLICATION: sample-app
+  VM_SLOT: VM1
+  ENV_URL_QAS1: https://QAS1.com
+  ENV_URL_QAS2: https://QAS2.com
+  ENV_URL_STG_AME: https://STGAME.com
+  ENV_URL_STG_APA: https://STGAPA.com
+  ENV_URL_STG_EMA: https://STGEMA.com
+  ENV_URL_STG_CHN: https://STGCHN.com
+  ENV_URL_STG_CHZ: https://STGCHZ.com
+  ENV_URL_PROD_AME: https://PRDAME.com
+  ENV_URL_PROD_APA: https://PRDAPA.com
+  ENV_URL_PROD_EMA: https://PRDEMA.com
 
 pool:
-  name: YOUR_AGENT_POOL_NAME
+  name: Playwright-Azure-Windows-VM
+  demands:
+    - Agent.Name -equals VM1
 
 steps:
-- checkout: self
+  - checkout: self
 
-- script: |
-    node --version
-    npm --version
-    npm ci
-  displayName: Install dependencies
+  - task: UseNode@1
+    displayName: Use Node.js 22 LTS
+    inputs:
+      version: 22.x
 
-- script: npx playwright install chromium
-  displayName: Install Playwright Chromium
+  - script: npm ci
+    displayName: Install locked dependencies
 
-- script: npm run typecheck
-  displayName: Type-check framework
+  - script: npx playwright install chromium
+    displayName: Install Playwright Chromium
 
-- script: >
-    npm test -- --application "$(APPLICATION)"
-    --suite "${{ parameters.suite }}"
-    --environment "${{ parameters.targetEnvironment }}"
-  displayName: Run selected suite
+  - script: >-
+      npm test -- --application "$(APPLICATION)"
+      --suite "${{ parameters.suite }}"
+      --environment "${{ parameters.targetEnvironment }}"
+      --vm-slot "$(VM_SLOT)"
+    displayName: Run selected suite on VM1
+    env:
+      CI: 'true'
+      ENV_URL_QAS1: $(ENV_URL_QAS1)
+      ENV_URL_QAS2: $(ENV_URL_QAS2)
+      ENV_URL_STG_AME: $(ENV_URL_STG_AME)
+      ENV_URL_STG_APA: $(ENV_URL_STG_APA)
+      ENV_URL_STG_EMA: $(ENV_URL_STG_EMA)
+      ENV_URL_STG_CHN: $(ENV_URL_STG_CHN)
+      ENV_URL_STG_CHZ: $(ENV_URL_STG_CHZ)
+      ENV_URL_PROD_AME: $(ENV_URL_PROD_AME)
+      ENV_URL_PROD_APA: $(ENV_URL_PROD_APA)
+      ENV_URL_PROD_EMA: $(ENV_URL_PROD_EMA)
 
-- task: PublishPipelineArtifact@1
-  condition: always()
-  inputs:
-    targetPath: '$(Build.SourcesDirectory)/artifacts/sample-app'
-    artifact: playwright-results
-    publishLocation: pipeline
+  - task: PublishPipelineArtifact@1
+    displayName: Publish test reports and traces
+    condition: always()
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/artifacts/sample-app'
+      artifact: sample-app-test-results
+      publishLocation: pipeline
 
-- task: PublishPipelineArtifact@1
-  condition: always()
-  inputs:
-    targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/test_suites.xlsx'
-    artifact: suite-matrix-results
-    publishLocation: pipeline
+  - task: PublishPipelineArtifact@1
+    displayName: Publish updated suite workbook
+    condition: always()
+    inputs:
+      targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/test_suites.xlsx'
+      artifact: sample-app-suite-matrix
+      publishLocation: pipeline
