@@ -26,6 +26,10 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
   ).size;
   const workers = Math.max(1, Math.min(workerChannels, 10));
   const reportDir = path.join(application.artifactsRoot, 'playwright-report');
+  const headlessOverride = process.env.PLAYWRIGHT_HEADLESS?.trim().toLowerCase();
+  const headless = headlessOverride === 'false'
+    ? false
+    : headlessOverride === 'true' || Boolean(process.env.CI);
 
   console.log(`\n🌐 Application: ${application.name}`);
   console.log(`🌐 Execution target: ${executionTarget.suite} on ${executionTarget.environment} (${executionTarget.url}).`);
@@ -39,7 +43,7 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
     globalSetup: path.resolve(application.repositoryRoot, 'framework/adapters/excel/global-setup.ts'),
     use: {
       baseURL: executionTarget.url,
-      headless: Boolean(process.env.CI),
+      headless,
       trace: 'on-first-retry',
     },
     reporter: [

@@ -28,6 +28,11 @@ parameters:
       - PROD_APA
       - PROD_EMA
 
+  - name: headless
+    displayName: Run browser headless (uncheck to watch on VM desktop)
+    type: boolean
+    default: true
+
 variables:
   APPLICATION: sample-app
   VM_SLOT: VM1
@@ -72,6 +77,7 @@ steps:
     displayName: Run selected suite on VM1
     env:
       CI: 'true'
+      PLAYWRIGHT_HEADLESS: ${{ parameters.headless }}
       ENV_URL_QAS1: $(ENV_URL_QAS1)
       ENV_URL_QAS2: $(ENV_URL_QAS2)
       ENV_URL_STG_AME: $(ENV_URL_STG_AME)
