@@ -25,7 +25,7 @@ The framework reads each application's manifest and matrix at runtime. Applicati
 The current application is `sample-app`. Additional applications follow the same shape under `applications/`.
 
 ```text
-playwrightFramwework_antigravity/
+playwrightFramwework_UIAutomation/
 ├── applications/
 │   └── sample-app/
 │       ├── config/

@@ -42,7 +42,7 @@ The framework and an application have different responsibilities:
 ## 2. Folder structure
 
 ```text
-playwrightFramwework_antigravity/
+playwrightFramwework_UIAutomation/
 ├── applications/
 │   └── sample-app/
 │       ├── config/
