@@ -1,33 +1,18 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
-import type { ApplicationConfig } from './application-config.js';
-
-interface ApplicationManifest {
-  name?: string;
-  paths?: {
-    tests?: string;
-    testData?: string;
-    suiteMatrix?: string;
-  };
-  suiteEnvironments?: Record<string, string[]>;
-  environmentUrls?: Record<string, string>;
-}
-
-export interface LoadApplicationConfigOptions {
-  applicationId?: string;
-  repositoryRoot?: string;
-}
 
 const MAX_APPLICATIONS = 10;
 
-export function loadLocalEnvironmentFiles(repositoryRoot: string): void {
+/** @param {string} repositoryRoot */
+export function loadLocalEnvironmentFiles(repositoryRoot) {
   for (const fileName of ['execution.env', '.env']) {
     const envFilePath = path.resolve(repositoryRoot, fileName);
     if (fs.existsSync(envFilePath)) process.loadEnvFile(envFilePath);
   }
 }
 
-function listApplications(applicationsRoot: string): string[] {
+/** @param {string} applicationsRoot */
+function listApplications(applicationsRoot) {
   if (!fs.existsSync(applicationsRoot)) return [];
   return fs.readdirSync(applicationsRoot, { withFileTypes: true })
     .filter(entry => entry.isDirectory())
@@ -36,7 +21,8 @@ function listApplications(applicationsRoot: string): string[] {
     .sort();
 }
 
-function resolveApplicationPath(applicationRoot: string, relativePath: string | undefined, field: string): string {
+/** @param {string} applicationRoot @param {string | undefined} relativePath @param {string} field */
+function resolveApplicationPath(applicationRoot, relativePath, field) {
   if (!relativePath?.trim() || path.isAbsolute(relativePath)) {
     throw new Error(`Application config path "${field}" must be a non-empty relative path.`);
   }
@@ -49,11 +35,15 @@ function resolveApplicationPath(applicationRoot: string, relativePath: string | 
   return resolved;
 }
 
-export function loadApplicationConfig(options: LoadApplicationConfigOptions = {}): ApplicationConfig {
+/**
+ * @param {{ applicationId?: string; repositoryRoot?: string }} [options]
+ * @returns {import('./application-config.js').ApplicationConfig}
+ */
+export function loadApplicationConfig(options = {}) {
   const repositoryRoot = path.resolve(options.repositoryRoot ?? path.resolve(import.meta.dirname, '../../..'));
   loadLocalEnvironmentFiles(repositoryRoot);
 
-  const applicationsRoot = path.join(repositoryRoot, 'applications');
+  const applicationsRoot = path.join(repositoryRoot, 'UI-applications');
   const applicationIds = listApplications(applicationsRoot);
   if (applicationIds.length === 0) {
     throw new Error(`No configured applications found under ${applicationsRoot}. Each application needs config/application.json.`);
@@ -79,7 +69,7 @@ export function loadApplicationConfig(options: LoadApplicationConfigOptions = {}
 
   const applicationRoot = path.join(applicationsRoot, applicationId);
   const manifestPath = path.join(applicationRoot, 'config', 'application.json');
-  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as ApplicationManifest;
+  const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   if (!manifest.suiteEnvironments || Object.keys(manifest.suiteEnvironments).length === 0) {
     throw new Error(`Application "${applicationId}" must define at least one suite in ${manifestPath}.`);
   }
@@ -95,7 +85,7 @@ export function loadApplicationConfig(options: LoadApplicationConfigOptions = {}
     testDir: resolveApplicationPath(applicationRoot, manifest.paths?.tests, 'paths.tests'),
     testDataPath: resolveApplicationPath(applicationRoot, manifest.paths?.testData, 'paths.testData'),
     suiteMatrixPath: resolveApplicationPath(applicationRoot, manifest.paths?.suiteMatrix, 'paths.suiteMatrix'),
-    artifactsRoot: path.join(repositoryRoot, 'artifacts', applicationId),
+    artifactsRoot: path.join(repositoryRoot, 'UI-artifacts', applicationId),
     suiteEnvironments: manifest.suiteEnvironments,
     environmentUrls: manifest.environmentUrls,
   };

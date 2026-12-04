@@ -4,11 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node framework/cli/run-playwright.js",
-    "test:smoke": "node framework/cli/run-playwright.js --suite Smoke",
-    "test:regression": "node framework/cli/run-playwright.js --suite Regression",
-    "test:bat": "node framework/cli/run-playwright.js --suite BAT",
-    "matrix:generate": "node framework/cli/generate-suite-matrix.js",
+    "test": "node UI-framework/cli/run-playwright.js",
+    "test:smoke": "node UI-framework/cli/run-playwright.js --suite Smoke",
+    "test:regression": "node UI-framework/cli/run-playwright.js --suite Regression",
+    "test:bat": "node UI-framework/cli/run-playwright.js --suite BAT",
+    "matrix:generate": "node UI-framework/cli/generate-suite-matrix.js",
     "typecheck": "tsc --noEmit --pretty false"
   },
   "keywords": [],

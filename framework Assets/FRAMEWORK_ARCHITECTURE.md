@@ -4,7 +4,7 @@
 
 This repository contains a reusable Playwright automation framework and one or more application automation packages. It supports **one to ten applications** in a single repository.
 
-Each application owns its test suites, test data, environment URLs, suite matrix, fixtures, and page objects. The shared `framework/` directory owns application selection, execution setup, Excel adapters, Playwright configuration, and reporting. The shared framework does not own application selectors or business workflows.
+Each application owns its test suites, test data, environment URLs, suite matrix, fixtures, and page objects. The shared `UI-framework/` directory owns application selection, execution setup, Excel adapters, Playwright configuration, and reporting. The shared framework does not own application selectors or business workflows.
 
 The dependency direction is:
 
@@ -22,11 +22,11 @@ The framework reads each application's manifest and matrix at runtime. Applicati
 
 ## 2. Repository structure
 
-The current application is `sample-app`. Additional applications follow the same shape under `applications/`.
+The current application is `sample-app`. Additional applications follow the same shape under `UI-applications/`.
 
 ```text
 playwrightFramwework_UIAutomation/
-├── applications/
+├── UI-applications/
 │   └── sample-app/
 │       ├── config/
 │       │   ├── application.json       # App paths, suites, environments, and base URLs
@@ -35,7 +35,7 @@ playwrightFramwework_UIAutomation/
 │       ├── pages/                     # App-specific page objects and selectors
 │       ├── test-data/                 # App-specific input workbooks and data
 │       └── tests/                     # App-specific Smoke, BAT, Regression specs
-├── framework/
+├── UI-framework/
 │   ├── cli/                           # Shared runner and matrix generator
 │   ├── core/
 │   │   ├── config/                    # Application contract, loading, target resolution
@@ -43,7 +43,7 @@ playwrightFramwework_UIAutomation/
 │   ├── adapters/excel/                # Data reader, matrix projects, global setup
 │   ├── playwright/                    # Shared Playwright config factory
 │   └── reporters/                     # Custom execution summary and matrix write-back
-├── artifacts/
+├── UI-artifacts/
 │   └── <application-id>/              # Per-app Playwright output; ignored by Git
 ├── framework Assets/                  # Architecture, setup, and workflow documentation
 ├── playwright.config.ts               # Shared Playwright config entrypoint
@@ -51,11 +51,11 @@ playwrightFramwework_UIAutomation/
 └── execution.env                      # Optional local environment variables
 ```
 
-`applications/<application-id>/config/application.json` is the application boundary. Its `paths` are relative to that application's directory, so moving or adding an app does not require changing shared code paths.
+`UI-applications/<application-id>/config/application.json` is the application boundary. Its `paths` are relative to that application's directory, so moving or adding an app does not require changing shared code paths.
 
 ## 3. Ownership boundaries
 
-| Area | Shared framework (`framework/`) | Application (`applications/<id>/`) |
+| Area | Shared framework (`UI-framework/`) | Application (`UI-applications/<id>/`) |
 | --- | --- | --- |
 | Application selection | Finds configured apps and enforces the ten-app limit | Provides its directory and manifest |
 | Execution config | Resolves suite and environment; creates Playwright config | Provides suites, allowed environments, URLs, and paths |
@@ -63,7 +63,7 @@ playwrightFramwework_UIAutomation/
 | Test data | Reads Excel into a typed lookup structure | Owns the workbook and decides how tests use its values |
 | Fixtures and pages | Exposes shared Playwright `test` and `expect` | Extends fixtures and owns page objects, selectors, and workflows |
 | Reporting | Creates HTML summary, manages report retention, writes run fields | Owns the matrix receiving last-run results |
-| Artifacts | Routes output to the selected app's artifact directory | Receives output under `artifacts/<application-id>/` |
+| Artifacts | Routes output to the selected app's artifact directory | Receives output under `UI-artifacts/<application-id>/` |
 
 An application can replace or extend its fixtures and page objects without adding application-specific logic to the shared runner or Playwright config factory.
 
@@ -105,17 +105,17 @@ Login credentials use separate variables by test type: `UI_LOGIN_ID` / `UI_PASSW
 
 ## 5. Execution flow
 
-1. `framework/cli/run-playwright.js` loads local environment files, parses the app/suite/environment options, selects the application, validates the target, and launches Playwright with the resolved values.
-2. The root `playwright.config.ts` loads the selected application's manifest and calls `framework/playwright/create-playwright-config.ts`.
+1. `UI-framework/cli/run-playwright.js` loads local environment files, parses the app/suite/environment options, selects the application, validates the target, and launches Playwright with the resolved values.
+2. The root `playwright.config.ts` loads the selected application's manifest and calls `UI-framework/playwright/create-playwright-config.ts`.
 3. The config factory reads the selected application's suite matrix, optionally filters rows by VM slot and Worker channel, creates one Playwright project per enabled test file, and assigns project dependencies in each worker's execution order.
-4. `framework/adapters/excel/global-setup.ts` reads the matrix sheets and publishes a routing map for the fixtures.
+4. `UI-framework/adapters/excel/global-setup.ts` reads the matrix sheets and publishes a routing map for the fixtures.
 5. The application's fixture extends the shared Playwright fixture, loads that app's test data, creates app page objects, and navigates each test page to the resolved environment base URL before handing it to the test.
 6. Playwright runs independent worker channels concurrently. Files assigned to the same worker channel execute in ordered dependent steps. The active worker count is capped at ten.
 7. The custom reporter writes an HTML execution summary, updates the selected suite's last-run result and environment fields, and stores output under that app's artifact directory.
 
 ## 6. Suite matrix and scheduling
 
-The suite matrix is located at `applications/<application-id>/config/UI_test_suites.xlsx` unless the manifest specifies another in-app path. The scheduling columns appear in this order: `Worker`, `Execution Order`, and `VM`. They are followed by `Execution Mode`, `Last Run Result`, and `Last Run Environment`, after the test name, file path, and execution status columns.
+The suite matrix is located at `UI-applications/<application-id>/config/UI_test_suites.xlsx` unless the manifest specifies another in-app path. The scheduling columns appear in this order: `Worker`, `Execution Order`, and `VM`. They are followed by `Execution Mode`, `Last Run Result`, and `Last Run Environment`, after the test name, file path, and execution status columns.
 
 `Worker` identifies a logical execution lane. Tests in one Worker run in ascending `Execution Order`; different Workers can run in parallel on the same machine. `VM` is an optional, provider-neutral machine slot label. It can identify a cloud host, physical machine, Azure VM, AWS VM, or another runner. Leave VM cells blank for local execution: Worker lanes and their ordering still apply on that single machine.
 
@@ -136,15 +136,15 @@ The global setup and app fixture also build and consult a routing map from the w
 
 ## 7. Test data, fixtures, and page objects
 
-`framework/adapters/excel/readExcel.ts` converts a workbook into a typed lookup structure. The application fixture chooses the workbook path from its loaded application config and provides the data to the app's tests.
+`UI-framework/adapters/excel/readExcel.ts` converts a workbook into a typed lookup structure. The application fixture chooses the workbook path from its loaded application config and provides the data to the app's tests.
 
-The shared fixture at `framework/core/fixtures/baseTest.ts` exports Playwright's `test` and `expect`. Each application composes its own fixture on top of that entry point. For example, `applications/sample-app/fixtures/applicationFixtures.ts` provides `configData` and `loginPage` and contains app-specific page setup.
+The shared fixture at `UI-framework/core/fixtures/baseTest.ts` exports Playwright's `test` and `expect`. Each application composes its own fixture on top of that entry point. For example, `UI-applications/sample-app/fixtures/applicationFixtures.ts` provides `configData` and `loginPage` and contains app-specific page setup.
 
-Page objects and selectors belong under `applications/<application-id>/pages/`. They encapsulate that application's UI actions; tests remain under that application's `tests/` directory. A new application should not need to edit another application's page objects or test data.
+Page objects and selectors belong under `UI-applications/<application-id>/pages/`. They encapsulate that application's UI actions; tests remain under that application's `tests/` directory. A new application should not need to edit another application's page objects or test data.
 
 ## 8. Reporting and artifacts
 
-The shared config writes Playwright test results and reports inside `artifacts/<application-id>/`:
+The shared config writes Playwright test results and reports inside `UI-artifacts/<application-id>/`:
 
 - `test-results/` contains Playwright output such as traces and attachments.
 - `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/playwright-html/` contains the standard Playwright HTML report.
@@ -185,12 +185,12 @@ npm run matrix:generate -- --application sample-app
 
 When there is only one configured application, the runner can select it automatically. Once there are multiple configured applications, specify the app with `--application <id>` or `APPLICATION=<id>`.
 
-To add an application, create `applications/<new-id>/config/application.json`, its configured suite matrix, tests, data, fixtures, and page objects. Reuse the shared framework modules and package scripts. No new root Playwright config or app-specific shared runner should be needed. The loader rejects more than ten configured application manifests.
+To add an application, create `UI-applications/<new-id>/config/application.json`, its configured suite matrix, tests, data, fixtures, and page objects. Reuse the shared framework modules and package scripts. No new root Playwright config or app-specific shared runner should be needed. The loader rejects more than ten configured application manifests.
 
 ## 10. Design constraints
 
 - Keep application selectors, workflows, and test data inside that application's folder.
-- Keep app-neutral execution and reporting behavior inside `framework/`.
+- Keep app-neutral execution and reporting behavior inside `UI-framework/`.
 - Resolve app-owned paths from the selected manifest rather than hard-coding `sample-app` in shared code.
 - Keep generated reports and test results isolated by application.
 - Validate suite/environment combinations before launching a browser.

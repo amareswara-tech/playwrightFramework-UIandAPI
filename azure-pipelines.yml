@@ -61,7 +61,7 @@ steps:
   - script: npx playwright install chromium
     displayName: Install Playwright Chromium
 
-  - script: if not exist "artifacts\sample-app" mkdir "artifacts\sample-app"
+  - script: if not exist "UI-artifacts\sample-app" mkdir "UI-artifacts\sample-app"
     displayName: Prepare artifact directory
 
   - script: >-
@@ -78,7 +78,7 @@ steps:
     displayName: Publish test reports and traces
     condition: always()
     inputs:
-      targetPath: '$(Build.SourcesDirectory)/artifacts/sample-app'
+      targetPath: '$(Build.SourcesDirectory)/UI-artifacts/sample-app'
       artifact: sample-app-test-results
       publishLocation: pipeline
 
@@ -86,6 +86,6 @@ steps:
     displayName: Publish updated suite workbook
     condition: always()
     inputs:
-      targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/UI_test_suites.xlsx'
+      targetPath: '$(Build.SourcesDirectory)/UI-applications/sample-app/config/UI_test_suites.xlsx'
       artifact: sample-app-suite-matrix
       publishLocation: pipeline

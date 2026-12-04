@@ -1,8 +1,8 @@
-import { test as baseTest } from '../../../framework/core/fixtures/baseTest.js';
-import { convertExcelToLookupJson } from '../../../framework/adapters/excel/readExcel.js';
-import type { SheetConfigLookup } from '../../../framework/adapters/excel/readExcel.js';
-import { resolveExecutionTarget } from '../../../framework/core/config/execution-environment.js';
-import { loadApplicationConfig } from '../../../framework/core/config/load-application-config.js';
+import { test as baseTest } from '../../../UI-framework/core/fixtures/baseTest.js';
+import { convertExcelToLookupJson } from '../../../UI-framework/adapters/excel/readExcel.js';
+import type { SheetConfigLookup } from '../../../UI-framework/adapters/excel/readExcel.js';
+import { resolveExecutionTarget } from '../../../UI-framework/core/config/execution-environment.js';
+import { loadApplicationConfig } from '../../../UI-framework/core/config/load-application-config.js';
 import { LoginPage } from '../pages/loginPage.js';
 
 const applicationConfig = loadApplicationConfig();
@@ -47,4 +47,4 @@ export function checkExcelExecutionMode(testFileTitle: string): void {
   }
 }
 
-export { expect } from '../../../framework/core/fixtures/baseTest.js';
+export { expect } from '../../../UI-framework/core/fixtures/baseTest.js';

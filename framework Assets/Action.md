@@ -8,15 +8,15 @@ Read this alongside [FRAMEWORK_ARCHITECTURE.md](FRAMEWORK_ARCHITECTURE.md). The 
 
 ## Current goal and product shape
 
-The repository is intended to host a reusable framework and between one and ten web applications. The current application is `sample-app`. Its tests, test data, environment URLs, suite matrix, fixtures, page objects, and application-specific actions live under `applications/sample-app/`. Shared scheduling, configuration loading, Excel adapters, Playwright configuration, and reporting belong under `framework/`.
+The repository is intended to host a reusable framework and between one and ten web applications. The current application is `sample-app`. Its tests, test data, environment URLs, suite matrix, fixtures, page objects, and application-specific actions live under `UI-applications/sample-app/`. Shared scheduling, configuration loading, Excel adapters, Playwright configuration, and reporting belong under `UI-framework/`.
 
-The framework should continue to support arbitrary web applications without embedding application selectors, workflows, or test names in shared code. When adding a capability, first decide whether it is generic execution behavior or application behavior. Generic behavior belongs in `framework/`; application-specific setup belongs in that application's folder.
+The framework should continue to support arbitrary web applications without embedding application selectors, workflows, or test names in shared code. When adding a capability, first decide whether it is generic execution behavior or application behavior. Generic behavior belongs in `UI-framework/`; application-specific setup belongs in that application's folder.
 
 CI/CD pipeline design is not implemented as part of the current work. VM allocation currently means selecting the test rows assigned to a machine when the runner is started there. The framework does not create, start, stop, or connect to machines.
 
 ## Current suite matrix contract
 
-Each application owns its matrix at `applications/<application-id>/config/UI_test_suites.xlsx`, unless its manifest points somewhere else. Current suite worksheets use this column order:
+Each application owns its matrix at `UI-applications/<application-id>/config/UI_test_suites.xlsx`, unless its manifest points somewhere else. Current suite worksheets use this column order:
 
 1. `Test Name`
 2. `File Path`
@@ -72,15 +72,15 @@ The equivalent environment variables are `APPLICATION`, `SUITE`, `TARGET_ENV`, `
 
 ## Execution path through the code
 
-1. `framework/cli/run-playwright.js` loads local environment files, parses runner options, resolves the application, suite, and environment, and starts the Playwright CLI.
-2. Root `playwright.config.ts` loads the chosen application's manifest and calls `framework/playwright/create-playwright-config.ts`.
-3. `framework/adapters/excel/suite-projects.ts` reads the selected suite sheet, validates enabled rows and paths, applies optional VM and Worker filters, groups by Worker, orders each group, and builds the project dependency chains.
+1. `UI-framework/cli/run-playwright.js` loads local environment files, parses runner options, resolves the application, suite, and environment, and starts the Playwright CLI.
+2. Root `playwright.config.ts` loads the chosen application's manifest and calls `UI-framework/playwright/create-playwright-config.ts`.
+3. `UI-framework/adapters/excel/suite-projects.ts` reads the selected suite sheet, validates enabled rows and paths, applies optional VM and Worker filters, groups by Worker, orders each group, and builds the project dependency chains.
 4. The Playwright config uses the number of selected Worker lanes to set parallel worker capacity. The effective machine capacity still depends on CPU, memory, browser processes, and application capacity.
-5. `framework/adapters/excel/global-setup.ts` builds a routing map from header names. It accepts both the new `Worker` header and the older `Worker Designation` header.
-6. Application fixtures extend `framework/core/fixtures/baseTest.ts`. App-owned setup and page objects remain in `applications/<application-id>/`.
-7. `framework/reporters/html-worker-reporter.ts` generates the custom HTML summary and locates `Last Run Result` and `Last Run Environment` by header name before writing results back to the suite matrix.
+5. `UI-framework/adapters/excel/global-setup.ts` builds a routing map from header names. It accepts both the new `Worker` header and the older `Worker Designation` header.
+6. Application fixtures extend `UI-framework/core/fixtures/baseTest.ts`. App-owned setup and page objects remain in `UI-applications/<application-id>/`.
+7. `UI-framework/reporters/html-worker-reporter.ts` generates the custom HTML summary and locates `Last Run Result` and `Last Run Environment` by header name before writing results back to the suite matrix.
 
-The matrix generator at `framework/cli/generate-suite-matrix.js` creates the new column names, assigns default Worker lanes, numbers execution order independently for each Worker, and leaves VM slots blank. **Regenerating the matrix replaces the existing matrix content, including manual VM assignments and last-run values.** Preserve a copy or reapply intentional assignments and data if regeneration is needed.
+The matrix generator at `UI-framework/cli/generate-suite-matrix.js` creates the new column names, assigns default Worker lanes, numbers execution order independently for each Worker, and leaves VM slots blank. **Regenerating the matrix replaces the existing matrix content, including manual VM assignments and last-run values.** Preserve a copy or reapply intentional assignments and data if regeneration is needed.
 
 ## Current boundaries and constraints
 

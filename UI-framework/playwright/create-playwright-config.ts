@@ -42,7 +42,7 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
     outputDir: path.join(application.artifactsRoot, 'test-results'),
     workers,
     fullyParallel: false,
-    globalSetup: path.resolve(application.repositoryRoot, 'framework/adapters/excel/global-setup.ts'),
+    globalSetup: path.resolve(application.repositoryRoot, 'UI-framework/adapters/excel/global-setup.ts'),
     use: {
       baseURL: executionTarget.url,
       headless,
@@ -51,7 +51,7 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
     reporter: [
       ['list'],
       ['html', { outputFolder: path.join(reportDir, 'playwright-html'), open: 'never' }],
-      [path.resolve(application.repositoryRoot, 'framework/reporters/html-worker-reporter.ts'), {
+      [path.resolve(application.repositoryRoot, 'UI-framework/reporters/html-worker-reporter.ts'), {
         reportDir,
         suiteMatrixPath: application.suiteMatrixPath,
         suiteName: executionTarget.suite,

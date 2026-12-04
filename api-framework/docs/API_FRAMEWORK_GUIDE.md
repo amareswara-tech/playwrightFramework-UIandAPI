@@ -2,7 +2,7 @@
 
 ## Scope and separation
 
-The API framework lives in `api-framework/` and API applications live in `api-applications/`. It has its own Playwright config, CLI, application manifest, Excel suite workbook, test fixtures, data loader, HTTP client, reports, and artifacts. It does not import or execute `framework/`, `applications/sample-app/`, the UI Excel test-data reader, or the UI suite workbook.
+The API framework lives in `api-framework/` and API applications live in `api-applications/`. It has its own Playwright config, CLI, application manifest, Excel suite workbook, test fixtures, data loader, HTTP client, reports, and artifacts. It does not import or execute `UI-framework/`, `UI-applications/sample-app/`, the UI Excel test-data reader, or the UI suite workbook.
 
 For complex APIs, the shared fixtures also expose an optional `contract` fixture and a per-test `workflow` context. Configure `contracts.openApiSpec` in an API application's `config/application.json` to enable OpenAPI status and response-schema checks. Keep the spec pinned in that application so offline runs and reviews see the same contract version. Call `expectApiContractResponse(contract, response, method, openApiPath, testInfo)` after the scenario's functional assertions; the helper attaches structured issues to the standard Playwright result. A response schema is checked when the operation declares one for its response content type.
 
@@ -26,7 +26,7 @@ test('create and read a record', async ({ resources, workflow }) => {
 });
 ```
 
-The UI framework remains under `framework/` and `applications/`. API run outputs go to `api-artifacts/<application-id>/`.
+The UI framework remains under `UI-framework/` and `UI-applications/`. API run outputs go to `api-artifacts/<application-id>/`.
 
 ## Run an API suite
 
@@ -39,7 +39,7 @@ npm --prefix api-framework run test:regression -- --application qaautomation-api
 
 The runner also accepts `--worker-channels 1,3` and `--vm-slot VM1`. Values can be set through `API_APPLICATION`, `API_SUITE`, `API_TARGET_ENV`, `API_WORKER_CHANNELS`, and `API_VM_SLOT`. API-prefixed variables are intentionally separate from the UI runner's variables.
 
-The API suite workbook is `api-applications/qaautomation-api/config/api_test_Suites.xlsx`, separate from the UI workbook at `applications/sample-app/config/UI_test_suites.xlsx`. It has one worksheet per suite. The starter rows are disabled. Add a spec file under the application's `tests/` folder, then add it to the matching sheet:
+The API suite workbook is `api-applications/qaautomation-api/config/api_test_Suites.xlsx`, separate from the UI workbook at `UI-applications/sample-app/config/UI_test_suites.xlsx`. It has one worksheet per suite. The starter rows are disabled. Add a spec file under the application's `tests/` folder, then add it to the matching sheet:
 
 | Test Name | File Path | Execution Status | Worker | Execution Order | VM | Test Filter |
 |---|---|---|---:|---:|---|---|

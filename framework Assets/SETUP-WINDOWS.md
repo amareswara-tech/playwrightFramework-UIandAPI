@@ -21,15 +21,15 @@ npx playwright install chromium
 ```
 
 ### Step 2: Add an Application
-Each application gets its own folder under `applications/` (up to ten). Use `sample-app` as the template for the expected config, fixtures, pages, data, and tests structure. Set its `paths`, suite/environment map, and base URLs in `config/application.json`.
+Each application gets its own folder under `UI-applications/` (up to ten). Use `sample-app` as the template for the expected config, fixtures, pages, data, and tests structure. Set its `paths`, suite/environment map, and base URLs in `config/application.json`.
 
 For a new application, create its directories like this:
 ```powershell
-New-Item -ItemType Directory -Force -Path "applications\my-app\config", "applications\my-app\fixtures", "applications\my-app\pages", "applications\my-app\test-data", "applications\my-app\tests"
+New-Item -ItemType Directory -Force -Path "UI-applications\my-app\config", "UI-applications\my-app\fixtures", "UI-applications\my-app\pages", "UI-applications\my-app\test-data", "UI-applications\my-app\tests"
 ```
 
 ## 3. Execution Commands
 * **Run Smoke:** `npm run test:smoke -- --application my-app`
 * **Run in interactive UI Mode:** `$env:APPLICATION="my-app"; npx playwright test --ui`
 * **Generate the app's suite matrix:** `npm run matrix:generate -- --application my-app`
-* **Reports and traces:** `artifacts\my-app\`
+* **Reports and traces:** `UI-artifacts\my-app\`

@@ -5,4 +5,4 @@ const hasApplication = argumentsList.some(argument =>
 );
 if (!hasApplication) process.argv.splice(2, 0, '--application', 'sample-app');
 
-await import('../../../framework/cli/run-playwright.js');
+await import('../../../UI-framework/cli/run-playwright.js');

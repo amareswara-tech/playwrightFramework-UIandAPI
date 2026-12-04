@@ -63,5 +63,5 @@ The abstraction engine bridges target commands directly to native platform insta
 ## 6. Output & Reporting Layer
 Captures complete deterministic diagnostics during framework executions to simplify triage of automated failures.
 
-* **HTML Reports (`artifacts/<app-id>/playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/`):** Generates the custom summary at `index.html` and the standard Playwright report under `playwright-html/` for each UI run.
+* **HTML Reports (`UI-artifacts/<app-id>/playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/`):** Generates the custom summary at `index.html` and the standard Playwright report under `playwright-html/` for each UI run.
 * **Visual Traces (`trace.zip`):** Configured via configuration options to run conditionally (`trace: 'retain-on-failure'`). This package bundles a recording containing exact timelines, DOM snapshots, network waterfall actions, and console history states during script executions.

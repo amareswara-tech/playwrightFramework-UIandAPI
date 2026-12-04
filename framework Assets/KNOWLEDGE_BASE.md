@@ -31,19 +31,19 @@ It documents the implementation in this repository. Before executing against a r
 | Application example | `sample-app` |
 | Pipeline YAML | `azure-pipelines.yml` at the repository root |
 | Local runner | `npm test -- ...` |
-| App environment URL source | `applications/<app-id>/config/application.json` only |
+| App environment URL source | `UI-applications/<app-id>/config/application.json` only |
 
 The framework and an application have different responsibilities:
 
-- `framework/` contains reusable execution, configuration, Excel, Playwright, and reporting code.
-- `applications/<app-id>/` contains the test code, test data, page objects, suite workbook, and environment settings for one web application.
+- `UI-framework/` contains reusable execution, configuration, Excel, Playwright, and reporting code.
+- `UI-applications/<app-id>/` contains the test code, test data, page objects, suite workbook, and environment settings for one web application.
 - Azure VM, Azure Bastion, and the Azure Pipelines agent are separate concepts: Bastion gives a person remote desktop access; the agent lets a pipeline run work on the VM.
 
 ## 2. Folder structure
 
 ```text
 playwrightFramwework_UIAutomation/
-├── applications/
+├── UI-applications/
 │   └── sample-app/
 │       ├── config/
 │       │   ├── application.json          # App paths, suite environments, base URLs
@@ -58,7 +58,7 @@ playwrightFramwework_UIAutomation/
 │           ├── smoke/
 │           ├── BAT/
 │           └── regression/
-├── framework/
+├── UI-framework/
 │   ├── cli/
 │   │   ├── run-playwright.js             # Canonical runner behind npm test scripts
 │   │   └── generate-suite-matrix.js      # Builds an app's workbook from test titles/tags
@@ -74,7 +74,7 @@ playwrightFramwework_UIAutomation/
 │   │   └── create-playwright-config.ts   # Builds a Playwright config for the selected app/run
 │   └── reporters/
 │       └── html-worker-reporter.ts       # Summary report and local matrix result write-back
-├── artifacts/<app-id>/                  # Per-app reports, traces, and test results (generated)
+├── UI-artifacts/<app-id>/                  # Per-app reports, traces, and test results (generated)
 ├── framework Assets/                    # Architecture, setup, process, and knowledge-base docs
 ├── azure-pipelines.yml                  # Manually queued Azure Pipelines definition
 ├── playwright.config.ts                 # Canonical root Playwright config entry point
@@ -91,33 +91,33 @@ Use the root `npm` scripts and root `playwright.config.ts` for normal execution.
 
 ## 3. Framework modules
 
-### `framework/core/config/`
+### `UI-framework/core/config/`
 
 - **`application-config.ts`** defines the shared `ApplicationConfig` and `ExecutionTarget` shapes.
 - **`load-application-config.js`** loads local environment files, discovers app manifests, selects the requested app, resolves its paths, and validates that app-owned paths remain inside that app.
 - **`execution-environment.ts`** validates the chosen suite and environment and resolves the URL from the app manifest. The URL is not overridden by a pipeline or local environment variable.
 
-### `framework/core/fixtures/`
+### `UI-framework/core/fixtures/`
 
 - **`baseTest.ts`** re-exports Playwright `test` and `expect`. An app can extend this fixture without putting its own page objects or business logic in the shared framework.
 
-### `framework/cli/`
+### `UI-framework/cli/`
 
 - **`run-playwright.js`** is the command-line entry point behind `npm test`, `npm run test:smoke`, `npm run test:bat`, and `npm run test:regression`. It selects app/suite/environment, validates the target, forwards Worker/VM selection, then starts Playwright.
 - **`generate-suite-matrix.js`** scans app specs and their suite tags and creates workbook sheets. It supplies starter Worker values and execution order, but it does not infer dependencies or VM allocation for the team.
 
-### `framework/adapters/excel/`
+### `UI-framework/adapters/excel/`
 
 - **`readExcel.ts`** reads the application's input workbook into a key/value lookup used by application fixtures and tests.
 - **`read-workbook.ts`** handles workbook loading compatibility for reporter/global-setup operations.
 - **`suite-projects.ts`** validates suite sheet headers, enabled rows, test paths, Worker IDs, ordering, and optional VM assignments. It makes Playwright projects for the enabled test files.
 - **`global-setup.ts`** reads the matrix before test execution and passes routing metadata to application fixtures, including the enabled/disabled status and execution mode.
 
-### `framework/playwright/`
+### `UI-framework/playwright/`
 
 - **`create-playwright-config.ts`** turns the loaded application and execution target into the Playwright config: test directory, base URL, output folders, projects, worker count, reporter list, and headed/headless setting.
 
-### `framework/reporters/`
+### `UI-framework/reporters/`
 
 - **`html-worker-reporter.ts`** writes the custom suite execution summary and updates last-run result/environment values in the selected app workbook. It writes into that machine's local checkout; it is not a cross-VM database or central report merger.
 
@@ -133,7 +133,7 @@ Use the root `npm` scripts and root `playwright.config.ts` for normal execution.
 
 ### Environment selection and base URLs
 
-`applications/sample-app/config/application.json` contains:
+`UI-applications/sample-app/config/application.json` contains:
 
 - `paths`: paths to tests, test data, and suite workbook.
 - `suiteEnvironments`: which environments each suite may target.
@@ -189,7 +189,7 @@ npm test -- --application sample-app --suite Smoke --environment STG_AME --heade
 
 ## 5. Suite workbook and Worker scheduling
 
-The app suite workbook is `applications/<app-id>/config/UI_test_suites.xlsx`. Each suite is a worksheet. The current sheet header pattern is:
+The app suite workbook is `UI-applications/<app-id>/config/UI_test_suites.xlsx`. Each suite is a worksheet. The current sheet header pattern is:
 
 | Column | Meaning |
 | --- | --- |
@@ -233,7 +233,7 @@ Before a run, check that:
 
 ## 6. Reports and artifacts
 
-The shared config places output under `artifacts/<app-id>/`:
+The shared config places output under `UI-artifacts/<app-id>/`:
 
 - `test-results/` — Playwright output and attachments; traces are configured on first retry.
 - `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/playwright-html/` — standard Playwright HTML report.
@@ -301,7 +301,7 @@ Example: `git switch -c feature/add-account-settings-tests`.
 
 ### 2. Make a focused change
 
-Keep app-specific tests, page objects, fixtures, test data, and workbook changes under `applications/<app-id>/`. Change `framework/` only for behavior shared across applications. If a new test is added, tag it for the suite and regenerate/review the matrix as described above.
+Keep app-specific tests, page objects, fixtures, test data, and workbook changes under `UI-applications/<app-id>/`. Change `UI-framework/` only for behavior shared across applications. If a new test is added, tag it for the suite and regenerate/review the matrix as described above.
 
 ### 3. Validate and inspect the diff
 
@@ -328,9 +328,9 @@ Review the diff for:
 ### 4. Stage only intended files and commit
 
 ```bash
-git add applications/sample-app/pages/loginPage.ts \
-        applications/sample-app/tests/smoke/example.spec.ts \
-        applications/sample-app/config/UI_test_suites.xlsx
+git add UI-applications/sample-app/pages/loginPage.ts \
+        UI-applications/sample-app/tests/smoke/example.spec.ts \
+        UI-applications/sample-app/config/UI_test_suites.xlsx
 git diff --cached --check
 git diff --cached
 git commit -m "Add account settings smoke coverage"
@@ -468,7 +468,7 @@ There is no current cross-VM summary merge or conflict-safe workbook reconciliat
 | Symptom | Likely cause | What to check |
 | --- | --- | --- |
 | `TARGET_ENV is required` or unsupported environment | Environment missing/typo or not in the selected app manifest | Set `TARGET_ENV`/`--environment` to a key in `application.json` and allowed for that suite. Use the root `npm test` runner. |
-| Environment URL opens blank or wrong site | URL absent/wrong for that environment key, or page navigated onward to a test-data URL | Inspect `applications/<app-id>/config/application.json`, then inspect the test's `td_URL` / page-object `goto(...)` step. |
+| Environment URL opens blank or wrong site | URL absent/wrong for that environment key, or page navigated onward to a test-data URL | Inspect `UI-applications/<app-id>/config/application.json`, then inspect the test's `td_URL` / page-object `goto(...)` step. |
 | `ERR_NAME_NOT_RESOLVED` | DNS cannot resolve the target host from the test machine | Check the URL hostname (not its path), `Resolve-DnsName`, VPN/private DNS, and VM DNS/network policy. |
 | `TcpTestSucceeded: False` on 443 | Firewall, NSG, proxy, route, DNS, or remote endpoint issue | Check DNS result and outbound 443 policy; also verify the exact package/app host is allowed. |
 | `npm ci` says no lockfile | Command is running outside repository root or lockfile is absent | `cd` to the cloned repository root; confirm `package-lock.json` is present; run `npm ci` there. |

@@ -55,18 +55,18 @@ If you skip PI and push straight to `main`, teammates can lose visibility, break
 
 ---
 
-Paths under `applications/<app-id>/` use the application folder name; `sample-app` is the example configured in this repository.
+Paths under `UI-applications/<app-id>/` use the application folder name; `sample-app` is the example configured in this repository.
 
 ## 3. What this team will typically change
 
 | Change type | Typical files | Who reviews in PI |
 |---|---|---|
-| New Page Object | `applications/<app-id>/pages/*.ts` | Another engineer: locators, method names, no hardcoded secrets |
+| New Page Object | `UI-applications/<app-id>/pages/*.ts` | Another engineer: locators, method names, no hardcoded secrets |
 | Update existing Page | same | Reviewer checks you did not break other tests using that page |
-| New test spec | `applications/<app-id>/tests/**/*.spec.ts` | Reviewer checks fixtures, data keys, suite tags (`@smoke`, `@bat`, `@regression`) |
-| Test data | `applications/<app-id>/test-data/*.xlsx` | Reviewer checks sheet names (`Feature N`) still match specs |
-| Suite matrix | `applications/<app-id>/config/UI_test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
-| Framework infra | `playwright.config.ts`, `framework/playwright/`, `framework/core/`, `framework/adapters/`, `framework/reporters/` | Treat as high-risk; needs extra PI attention |
+| New test spec | `UI-applications/<app-id>/tests/**/*.spec.ts` | Reviewer checks fixtures, data keys, suite tags (`@smoke`, `@bat`, `@regression`) |
+| Test data | `UI-applications/<app-id>/test-data/*.xlsx` | Reviewer checks sheet names (`Feature N`) still match specs |
+| Suite matrix | `UI-applications/<app-id>/config/UI_test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
+| Framework infra | `playwright.config.ts`, `UI-framework/playwright/`, `UI-framework/core/`, `UI-framework/adapters/`, `UI-framework/reporters/` | Treat as high-risk; needs extra PI attention |
 
 After adding specs, regenerate the matrix:
 
@@ -74,13 +74,13 @@ After adding specs, regenerate the matrix:
 npm run matrix:generate -- --application sample-app
 ```
 
-Include the updated `applications/<app-id>/config/UI_test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
+Include the updated `UI-applications/<app-id>/config/UI_test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
 
 ---
 
 ## 4. Golden rules
 
-1. **Never commit** `node_modules/`, `artifacts/`, `.env`, passwords, or API keys.
+1. **Never commit** `node_modules/`, `UI-artifacts/`, `.env`, passwords, or API keys.
 2. **Never push to `main`.** Always use a branch + PR + PI.
 3. **One purpose per branch.** Example: “add cart page + cart smoke tests”, not “fix login and also rewrite reporter”.
 4. **Pull latest `main` before you start** and again before you open the PR.
@@ -145,12 +145,12 @@ git checkout -b fix/login-locator
 
 Typical order for this framework:
 
-1. Add or update `applications/<app-id>/pages/yourPage.ts`
-2. Wire app-specific pages and fixtures through `applications/<app-id>/fixtures/applicationFixtures.ts`
-3. Add spec(s) under `applications/<app-id>/tests/...`
-4. Add/update Excel data in `applications/<app-id>/test-data/`
+1. Add or update `UI-applications/<app-id>/pages/yourPage.ts`
+2. Wire app-specific pages and fixtures through `UI-applications/<app-id>/fixtures/applicationFixtures.ts`
+3. Add spec(s) under `UI-applications/<app-id>/tests/...`
+4. Add/update Excel data in `UI-applications/<app-id>/test-data/`
 5. Run `npm run matrix:generate -- --application sample-app` if new tests were added
-6. Set **Execution Status** and **Worker Designation** in `applications/<app-id>/config/UI_test_suites.xlsx`
+6. Set **Execution Status** and **Worker Designation** in `UI-applications/<app-id>/config/UI_test_suites.xlsx`
 7. Run tests:
 
 ```bash
@@ -168,7 +168,7 @@ git diff
 ### Step E — Commit (save a snapshot locally)
 
 ```bash
-git add applications/sample-app/pages/cartPage.ts applications/sample-app/tests/cart.spec.ts applications/sample-app/config/UI_test_suites.xlsx
+git add UI-applications/sample-app/pages/cartPage.ts UI-applications/sample-app/tests/cart.spec.ts UI-applications/sample-app/config/UI_test_suites.xlsx
 git commit -m "$(cat <<'EOF'
 Add cart page object and smoke coverage for checkout entry.
 
@@ -225,7 +225,7 @@ The author **cannot PI-approve their own PR** for this project.
 
 **B. Framework routing**
 
-- [ ] New spec file path is in `applications/<app-id>/config/UI_test_suites.xlsx`
+- [ ] New spec file path is in `UI-applications/<app-id>/config/UI_test_suites.xlsx`
 - [ ] Suite sheet is correct (Smoke / Regression / BAT / General)
 - [ ] `Execution Status` is `yes` only for tests that should run
 - [ ] `Worker Designation` does not accidentally serialize unrelated tests on one worker unless required
@@ -338,8 +338,8 @@ Fix any conflicts, run tests, push.
 
 Common hot files:
 
-- `framework/core/fixtures/baseTest.ts`
-- `applications/<app-id>/config/UI_test_suites.xlsx`
+- `UI-framework/core/fixtures/baseTest.ts`
+- `UI-applications/<app-id>/config/UI_test_suites.xlsx`
 - `playwright.config.ts`
 
 Excel files are binary-ish; Git often **cannot merge them automatically**. For the suite matrix:
@@ -404,19 +404,19 @@ Teammates should:
 
 ## 14. What **not** to put in Git
 
-- HTML reports (`artifacts/<app-id>/playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/`) — generated each run
-- `artifacts/<app-id>/test-results/` traces and videos
+- HTML reports (`UI-artifacts/<app-id>/playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/`) — generated each run
+- `UI-artifacts/<app-id>/test-results/` traces and videos
 - `node_modules/`
 - `.env` and credentials
 - Personal one-off Excel copies named `copy 28`
 
 **Do put in Git:**
 
-- `framework/` source
+- `UI-framework/` source
 - `playwright.config.ts`
 - `package.json` / `package-lock.json`
-- `applications/<app-id>/test-data/sampleTestData.xlsx`
-- `applications/<app-id>/config/UI_test_suites.xlsx` (the control plane)
+- `UI-applications/<app-id>/test-data/sampleTestData.xlsx`
+- `UI-applications/<app-id>/config/UI_test_suites.xlsx` (the control plane)
 - This document
 
 ---

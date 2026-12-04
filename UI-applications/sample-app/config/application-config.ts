@@ -1,5 +1,5 @@
 import * as path from 'node:path';
-import { loadApplicationConfig } from '../../../framework/core/config/load-application-config.js';
+import { loadApplicationConfig } from '../../../UI-framework/core/config/load-application-config.js';
 
 const applicationRoot = path.resolve(import.meta.dirname, '..');
 const repositoryRoot = path.resolve(applicationRoot, '../..');
