@@ -15,18 +15,23 @@ parameters:
   - name: targetEnvironment
     displayName: Target environment
     type: string
-    default: STG_AME
+    default: QAS_AME
     values:
-      - QAS1
-      - QAS2
+      - QAS_AME
+      - QAS_APA
+      - QAS_EMA
+      - QAS_CHN
+      - QAS_CHZ
       - STG_AME
-      - STG_EMA
       - STG_APA
+      - STG_EMA
       - STG_CHN
       - STG_CHZ
       - PROD_AME
       - PROD_APA
       - PROD_EMA
+      - PROD_CHN
+      - PROD_CHZ
 
   - name: headless
     displayName: Run browser headless (uncheck to watch on VM desktop)
@@ -81,6 +86,6 @@ steps:
     displayName: Publish updated suite workbook
     condition: always()
     inputs:
-      targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/test_suites.xlsx'
+      targetPath: '$(Build.SourcesDirectory)/applications/sample-app/config/UI_test_suites.xlsx'
       artifact: sample-app-suite-matrix
       publishLocation: pipeline

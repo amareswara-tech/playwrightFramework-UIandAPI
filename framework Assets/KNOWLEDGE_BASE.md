@@ -47,7 +47,7 @@ playwrightFramwework_UIAutomation/
 │   └── sample-app/
 │       ├── config/
 │       │   ├── application.json          # App paths, suite environments, base URLs
-│       │   └── test_suites.xlsx          # Suite membership and Worker/VM schedule
+│       │   └── UI_test_suites.xlsx       # Suite membership and Worker/VM schedule
 │       ├── fixtures/
 │       │   └── applicationFixtures.ts    # App-specific fixtures and initial navigation
 │       ├── pages/
@@ -189,7 +189,7 @@ npm test -- --application sample-app --suite Smoke --environment STG_AME --heade
 
 ## 5. Suite workbook and Worker scheduling
 
-The app suite workbook is `applications/<app-id>/config/test_suites.xlsx`. Each suite is a worksheet. The current sheet header pattern is:
+The app suite workbook is `applications/<app-id>/config/UI_test_suites.xlsx`. Each suite is a worksheet. The current sheet header pattern is:
 
 | Column | Meaning |
 | --- | --- |
@@ -236,8 +236,9 @@ Before a run, check that:
 The shared config places output under `artifacts/<app-id>/`:
 
 - `test-results/` — Playwright output and attachments; traces are configured on first retry.
-- `playwright-report/playwright-html/` — standard Playwright HTML report.
-- `playwright-report/worker-summary_<Suite>_<Environment>_<timestamp>.html` — custom suite summary with total, passed, failed, skipped, and per-Worker details.
+- `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/playwright-html/` — standard Playwright HTML report.
+- `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/index.html` — custom suite summary with total, passed, failed, skipped, and per-Worker details.
+- Execution Suite is `Regression`, `Smoke`, or `BAT`; UI reports use execution type `UI`.
 
 The reporter retains up to 30 custom summary files in the app report directory. Open the generated custom report locally in a browser, or download the `sample-app-test-results` pipeline artifact after an Azure run.
 
@@ -329,7 +330,7 @@ Review the diff for:
 ```bash
 git add applications/sample-app/pages/loginPage.ts \
         applications/sample-app/tests/smoke/example.spec.ts \
-        applications/sample-app/config/test_suites.xlsx
+        applications/sample-app/config/UI_test_suites.xlsx
 git diff --cached --check
 git diff --cached
 git commit -m "Add account settings smoke coverage"

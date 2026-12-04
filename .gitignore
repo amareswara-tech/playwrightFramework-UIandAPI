@@ -5,6 +5,8 @@ node_modules/
 test-results/
 playwright-report/
 artifacts/
+api-artifacts/
+api-framework/.runtime/
 blob-report/
 playwright/.cache/
 playwright/.auth/

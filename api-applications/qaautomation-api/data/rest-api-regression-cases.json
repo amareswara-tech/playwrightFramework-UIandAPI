@@ -1,0 +1,59 @@
+[
+  {
+    "caseId": "rest-api-regression",
+    "name": "REST API regression scenarios",
+    "resourceGroups": [
+      { "group": "Users", "resource": "users", "enabled": true, "payload": { "firstName": "Regression", "lastName": "User", "username": "regression.user", "email": "regression-user@example.test", "role": "engineer", "status": "invited" } },
+      { "group": "Products", "resource": "products", "enabled": true, "payload": { "name": "Regression Product", "sku": "REG-SKU-001", "category": "Automation", "price": 19.99, "currency": "USD", "stock": 5, "rating": 4.5, "status": "active" } },
+      { "group": "Orders", "resource": "orders", "enabled": true, "payload": { "orderNumber": "ORD-REG-001", "customerId": 1, "status": "paid", "items": [{ "productId": 1, "quantity": 1, "unitPrice": 19.99 }], "total": 19.99, "currency": "USD" } },
+      { "group": "Customers", "resource": "customers", "enabled": true, "payload": { "name": "Regression Customer", "email": "regression-customer@example.test", "company": "QA Labs", "phone": "+1-555-0100", "country": "India", "tier": "free", "lifetimeValue": 19.99 } },
+      { "group": "Employees", "resource": "employees", "enabled": true, "payload": { "firstName": "Regression", "lastName": "Employee", "email": "regression-employee@example.test", "department": "Quality Assurance", "title": "QA Engineer", "salary": 90000, "hireDate": "2025-01-01", "status": "active" } },
+      { "group": "Inventory", "resource": "inventory", "enabled": true, "payload": { "sku": "REG-SKU-001", "warehouse": "WH-APAC", "quantity": 5, "reorderLevel": 1, "lowStock": false } },
+      { "group": "Payments", "resource": "payments", "enabled": true, "payload": { "reference": "pay_regression_001", "orderId": 1, "amount": 19.99, "currency": "USD", "method": "wallet", "status": "succeeded" } },
+      { "group": "Banking", "resource": "accounts", "enabled": true, "payload": { "accountNumber": "ACCT-REG-0001", "holder": "Regression User", "type": "checking", "balance": 100, "currency": "USD", "status": "open" } },
+      { "group": "Healthcare", "resource": "patients", "enabled": true, "payload": { "mrn": "MRN-REG-0001", "name": "Regression Patient", "dateOfBirth": "1990-01-01", "bloodType": "O+", "department": "Pediatrics", "status": "admitted" } },
+      { "group": "Airlines", "resource": "flights", "enabled": true, "payload": { "flightNumber": "QL999", "origin": "SFO", "destination": "LAX", "departure": "2026-12-04T10:00:00Z", "durationMin": 90, "aircraft": "B737", "seatsAvailable": 100, "status": "scheduled" } },
+      { "group": "Books", "resource": "books", "enabled": true, "payload": { "isbn": "978-0-00000-000-1", "title": "API Regression Guide", "author": "QA Team", "category": "AI", "pages": 250, "price": 19.99, "inStock": true, "publishedAt": "2026-01-01" } },
+      { "group": "Shopping Cart", "resource": "carts", "enabled": true, "payload": { "customerId": 1, "items": [{ "productId": 1, "quantity": 1, "unitPrice": 19.99 }], "itemCount": 1, "subtotal": 19.99, "currency": "USD", "status": "active" } },
+      { "group": "Notifications", "resource": "notifications", "enabled": true, "payload": { "userId": 1, "channel": "in_app", "subject": "Regression notification", "message": "API regression sample", "status": "sent", "sentAt": "2026-12-04T10:00:00Z" } },
+      { "group": "Reports", "resource": "reports", "enabled": true, "payload": { "name": "API regression report", "type": "sales", "format": "pdf", "status": "ready", "rows": 1, "generatedAt": "2026-12-04T10:00:00Z" } },
+      { "group": "Webhooks", "resource": "webhooks", "enabled": true, "payload": { "url": "https://example.test/webhook", "event": "payment.failed", "status": "active", "secret": "whsec_regression_secret", "lastDelivery": "2026-12-04T10:00:00Z", "failureCount": 0 } }
+    ],
+    "resourceScenarios": [
+      { "caseId": "list-first-page", "name": "list the first page", "enabled": true, "operation": "list", "params": { "page": 1, "limit": 5 }, "expectedStatus": 200 },
+      { "caseId": "list-second-page", "name": "list the second page", "enabled": true, "operation": "list", "params": { "page": 2, "limit": 5 }, "expectedStatus": 200 },
+      { "caseId": "search-records", "name": "search records", "enabled": true, "operation": "list", "params": { "q": "qa" }, "expectedStatus": 200 },
+      { "caseId": "sort-records", "name": "sort records descending", "enabled": true, "operation": "list", "params": { "sort": "id", "order": "desc" }, "expectedStatus": 200 },
+      { "caseId": "read-existing-record", "name": "read an existing record", "enabled": true, "operation": "get", "id": 1, "expectedStatus": 200 },
+      { "caseId": "read-missing-record", "name": "return not found for an unknown record", "enabled": true, "operation": "get", "id": 99999999, "expectedStatus": 404 },
+      { "caseId": "create-record", "name": "create a record", "enabled": true, "operation": "create", "payloadFromResource": true, "expectedStatus": 201 },
+      { "caseId": "replace-record", "name": "replace a record", "enabled": true, "operation": "replace", "id": 1, "payloadFromResource": true, "expectedStatus": 200 },
+      { "caseId": "update-record", "name": "partially update a record", "enabled": true, "operation": "update", "id": 1, "payloadFromResource": true, "expectedStatus": 200 },
+      { "caseId": "delete-existing-record", "name": "delete an existing record", "enabled": true, "operation": "remove", "id": 1, "expectedStatus": 204 },
+      { "caseId": "delete-missing-record", "name": "return not found when deleting an unknown record", "enabled": true, "operation": "remove", "id": 99999999, "expectedStatus": 404 },
+      { "caseId": "bulk-create-records", "name": "bulk create records", "enabled": true, "operation": "bulkCreate", "payload": { "items": [{ "name": "Regression bulk record", "description": "API regression sample" }] }, "expectedStatus": 201 },
+      { "caseId": "bulk-delete-records", "name": "bulk delete records", "enabled": true, "operation": "bulkDelete", "payload": { "ids": [1] }, "expectedStatus": 200 }
+    ],
+    "fileScenarios": [
+      { "caseId": "upload-text-file", "name": "upload a text file", "enabled": true, "operation": "upload", "fileName": "api-regression.txt", "mimeType": "text/plain", "content": "API regression file upload sample", "expectedStatus": 201 },
+      { "caseId": "download-sample-file", "name": "download a sample CSV", "enabled": true, "operation": "download", "id": "1", "expectedStatus": 200 }
+    ],
+    "utilityScenarios": [
+      { "caseId": "service-health", "name": "return service health", "enabled": true, "operation": "status", "expectedStatus": 200 },
+      { "caseId": "platform-statistics", "name": "return platform statistics", "enabled": true, "operation": "stats", "expectedStatus": 200 }
+    ],
+    "simulationScenarios": [
+      { "caseId": "simulate-status-code", "name": "return the requested HTTP status", "enabled": true, "operation": "status", "value": 418, "expectedStatus": 418 },
+      { "caseId": "simulate-delay", "name": "return after a short delay", "enabled": true, "operation": "delay", "value": 0.1, "expectedStatus": 200 },
+      { "caseId": "simulate-timeout", "name": "complete the timeout simulation", "enabled": true, "operation": "timeout", "expectedStatus": 200 },
+      { "caseId": "simulate-error", "name": "return the simulated server error", "enabled": true, "operation": "error", "expectedStatus": 500 },
+      { "caseId": "simulate-unstable", "name": "return one documented unstable status", "enabled": true, "operation": "unstable", "expectedStatuses": [200, 503] },
+      { "caseId": "simulate-rate-limit", "name": "return a rate-limit response", "enabled": true, "operation": "rateLimit", "expectedStatus": 429 },
+      { "caseId": "simulate-invalid-json", "name": "return malformed JSON", "enabled": true, "operation": "invalidJson", "expectedStatus": 200, "bodyExpectation": "invalid-json" },
+      { "caseId": "simulate-empty-body", "name": "return an empty body", "enabled": true, "operation": "empty", "expectedStatus": 200, "bodyExpectation": "empty" },
+      { "caseId": "simulate-null-body", "name": "return a JSON null body", "enabled": true, "operation": "nullBody", "expectedStatus": 200, "bodyExpectation": "null" },
+      { "caseId": "simulate-headers", "name": "return simulated headers", "enabled": true, "operation": "headers", "expectedStatus": 200 },
+      { "caseId": "simulate-request-echo", "name": "echo request metadata", "enabled": true, "operation": "echo", "expectedStatus": 200 }
+    ]
+  }
+]

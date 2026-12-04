@@ -3,16 +3,19 @@
   "paths": {
     "tests": "tests",
     "testData": "test-data/sampleTestData.xlsx",
-    "suiteMatrix": "config/test_suites.xlsx"
+    "suiteMatrix": "config/UI_test_suites.xlsx"
   },
   "suiteEnvironments": {
-    "BAT": ["QAS1", "QAS2", "STG_AME", "STG_EMA", "STG_APA", "STG_CHN", "STG_CHZ"],
-    "Smoke": ["STG_AME", "STG_EMA", "STG_APA", "PROD_AME", "PROD_APA", "PROD_EMA"],
-    "Regression": ["QAS1", "QAS2"]
+    "BAT": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ"],
+    "Smoke": ["QAS_AME", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ", "PROD_AME", "PROD_APA", "PROD_EMA", "PROD_CHN", "PROD_CHZ"],
+    "Regression": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME"]
   },
   "environmentUrls": {
-    "QAS1": "https://playwright.dev/docs/intro",
-    "QAS2": "https://playwright.dev/docs/intro",
+    "QAS_AME": "https://playwright.dev/docs/intro",
+    "QAS_EMA": "https://playwright.dev/docs/intro",
+    "QAS_APA": "https://playwright.dev/docs/intro",
+    "QAS_CHN": "https://playwright.dev/docs/intro",
+    "QAS_CHZ": "https://playwright.dev/docs/intro",
     "STG_AME": "https://playwright.dev/docs/intro",
     "STG_APA": "https://playwright.dev/docs/intro",
     "STG_EMA": "https://playwright.dev/docs/intro",
@@ -20,6 +23,9 @@
     "STG_CHZ": "https://playwright.dev/docs/intro",
     "PROD_AME": "https://playwright.dev/docs/intro",
     "PROD_APA": "https://playwright.dev/docs/intro",
-    "PROD_EMA": "https://playwright.dev/docs/intro"
+    "PROD_EMA": "https://playwright.dev/docs/intro",
+    "PROD_CHN":"https://playwright.dev/docs/intro",
+    "PROD_CHZ": "https://playwright.dev/docs/intro"
+
   }
 }

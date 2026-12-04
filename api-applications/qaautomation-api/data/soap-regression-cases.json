@@ -1,0 +1,35 @@
+[
+  {
+    "caseId": "soap-user-lifecycle-basic",
+    "name": "user create, read, update, list, delete, and not-found fault",
+    "group": "SOAP Users",
+    "enabled": true,
+    "entity": "user",
+    "createFields": { "name": "SOAP Regression User", "email": "soap-regression-user@example.test", "role": "user", "age": 31 },
+    "updateFields": { "role": "admin" },
+    "expectedStatuses": { "create": 200, "get": 200, "update": 200, "list": 200, "delete": 200, "notFound": 400 },
+    "expectedFaultText": "not found"
+  },
+  {
+    "caseId": "soap-product-lifecycle-basic",
+    "name": "product create, read, update, list, delete, and not-found fault",
+    "group": "SOAP Products",
+    "enabled": true,
+    "entity": "product",
+    "createFields": { "name": "SOAP Regression Product", "price": 23.45, "description": "SOAP regression sample", "stock": 12, "category": "testing" },
+    "updateFields": { "price": 24.5, "stock": 9 },
+    "expectedStatuses": { "create": 200, "get": 200, "update": 200, "list": 200, "delete": 200, "notFound": 400 },
+    "expectedFaultText": "not found"
+  },
+  {
+    "caseId": "soap-order-lifecycle-basic",
+    "name": "order create, read, update, list, delete, and not-found fault",
+    "group": "SOAP Orders",
+    "enabled": true,
+    "entity": "order",
+    "createFields": { "quantity": 2, "status": "pending", "notes": "SOAP regression sample" },
+    "updateFields": { "status": "processing", "quantity": 3 },
+    "expectedStatuses": { "create": 200, "get": 200, "update": 200, "list": 200, "delete": 200, "notFound": 400 },
+    "expectedFaultText": "not found"
+  }
+]

@@ -1,0 +1,48 @@
+[
+  {
+    "caseId": "unknown-email",
+    "name": "reject an unknown email",
+    "group": "Invalid Login",
+    "enabled": true,
+    "operation": "login",
+    "expected": { "status": 401 }
+  },
+  {
+    "caseId": "incorrect-password",
+    "name": "reject an incorrect password",
+    "group": "Invalid Login",
+    "enabled": true,
+    "operation": "login",
+    "expected": { "status": 401 }
+  },
+  {
+    "caseId": "missing-bearer-token",
+    "name": "reject current-user access without a bearer token",
+    "group": "Invalid Login",
+    "enabled": true,
+    "operation": "currentUser",
+    "expected": { "status": 401 }
+  },
+  {
+    "caseId": "valid-login-current-user",
+    "name": "login and read current user",
+    "group": "Valid User Login",
+    "enabled": true,
+    "expected": {
+      "loginStatus": 200,
+      "currentUserStatus": 200,
+      "accessTokenFields": ["accessToken", "access_token", "token"]
+    }
+  },
+  {
+    "caseId": "logout-authenticated-user",
+    "name": "logout an authenticated user",
+    "group": "User Logout",
+    "enabled": true,
+    "expected": {
+      "loginStatus": 200,
+      "logoutStatus": 200,
+      "accessTokenFields": ["accessToken", "access_token", "token"]
+    }
+  }
+]

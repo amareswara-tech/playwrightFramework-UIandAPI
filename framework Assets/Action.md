@@ -16,7 +16,7 @@ CI/CD pipeline design is not implemented as part of the current work. VM allocat
 
 ## Current suite matrix contract
 
-Each application owns its matrix at `applications/<application-id>/config/test_suites.xlsx`, unless its manifest points somewhere else. Current suite worksheets use this column order:
+Each application owns its matrix at `applications/<application-id>/config/UI_test_suites.xlsx`, unless its manifest points somewhere else. Current suite worksheets use this column order:
 
 1. `Test Name`
 2. `File Path`

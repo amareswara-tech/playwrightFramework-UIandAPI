@@ -30,7 +30,7 @@ playwrightFramwework_UIAutomation/
 │   └── sample-app/
 │       ├── config/
 │       │   ├── application.json       # App paths, suites, environments, and base URLs
-│       │   └── test_suites.xlsx       # This app's execution matrix and last-run fields
+│       │   └── UI_test_suites.xlsx    # This app's execution matrix and last-run fields
 │       ├── fixtures/                  # App-specific fixture extensions
 │       ├── pages/                     # App-specific page objects and selectors
 │       ├── test-data/                 # App-specific input workbooks and data
@@ -77,12 +77,12 @@ Each application manifest follows this structure:
   "paths": {
     "tests": "tests",
     "testData": "test-data/sampleTestData.xlsx",
-    "suiteMatrix": "config/test_suites.xlsx"
+    "suiteMatrix": "config/UI_test_suites.xlsx"
   },
   "suiteEnvironments": {
-    "Smoke": ["STG_AME", "STG_EMA", "STG_APA", "PROD_AME", "PROD_APA", "PROD_EMA"],
-    "Regression": ["QAS1", "QAS2"],
-    "BAT": ["QAS1", "QAS2", "STG_AME", "STG_EMA", "STG_APA", "STG_CHN", "STG_CHZ"]
+    "Smoke": ["STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ", "PROD_AME", "PROD_APA", "PROD_EMA", "PROD_CHN", "PROD_CHZ"],
+    "Regression": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ"],
+    "BAT": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ"]
   },
   "environmentUrls": {
     "STG_AME": "https://STGAME.com"
@@ -101,6 +101,8 @@ The execution target is selected using:
 
 For local runs, values can be placed in the root `execution.env` or `.env` file. Pipeline variables can provide the suite and environment selection. Keep credentials and secrets in an appropriate secret store rather than in the application manifest.
 
+Login credentials use separate variables by test type: `UI_LOGIN_ID` / `UI_PASSWORD`, `REST_API_LOGIN_ID` / `REST_API_PASSWORD`, and `SOAP_API_LOGIN_ID` / `SOAP_API_PASSWORD`. Copy the keys from the root `.env.example` into the ignored root `.env` or `execution.env` and supply local values there. Both runners load these files; CI should inject the values from secret variables. UI tests can call `loginPage.loginWithConfiguredCredentials()`, and REST authentication tests use the REST API pair. The current SOAP demo does not require credentials; authenticated SOAP services need their required scheme implemented by that application's SOAP client.
+
 ## 5. Execution flow
 
 1. `framework/cli/run-playwright.js` loads local environment files, parses the app/suite/environment options, selects the application, validates the target, and launches Playwright with the resolved values.
@@ -113,7 +115,7 @@ For local runs, values can be placed in the root `execution.env` or `.env` file.
 
 ## 6. Suite matrix and scheduling
 
-The suite matrix is located at `applications/<application-id>/config/test_suites.xlsx` unless the manifest specifies another in-app path. The scheduling columns appear in this order: `Worker`, `Execution Order`, and `VM`. They are followed by `Execution Mode`, `Last Run Result`, and `Last Run Environment`, after the test name, file path, and execution status columns.
+The suite matrix is located at `applications/<application-id>/config/UI_test_suites.xlsx` unless the manifest specifies another in-app path. The scheduling columns appear in this order: `Worker`, `Execution Order`, and `VM`. They are followed by `Execution Mode`, `Last Run Result`, and `Last Run Environment`, after the test name, file path, and execution status columns.
 
 `Worker` identifies a logical execution lane. Tests in one Worker run in ascending `Execution Order`; different Workers can run in parallel on the same machine. `VM` is an optional, provider-neutral machine slot label. It can identify a cloud host, physical machine, Azure VM, AWS VM, or another runner. Leave VM cells blank for local execution: Worker lanes and their ordering still apply on that single machine.
 
@@ -145,10 +147,11 @@ Page objects and selectors belong under `applications/<application-id>/pages/`. 
 The shared config writes Playwright test results and reports inside `artifacts/<application-id>/`:
 
 - `test-results/` contains Playwright output such as traces and attachments.
-- `playwright-report/playwright-html/` contains the standard Playwright HTML report.
-- `playwright-report/worker-summary_<suite>_<environment>_<timestamp>.html` contains the custom execution summary with total, passed, failed, and skipped counts.
+- `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/playwright-html/` contains the standard Playwright HTML report.
+- `playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/index.html` contains the custom execution summary with total, passed, failed, and skipped counts.
+- Execution Suite is `Regression`, `Smoke`, or `BAT`. UI runs use execution type `UI`.
 
-The custom reporter writes matching test outcomes and the selected environment into the selected application's suite matrix. It retains up to 30 custom summary reports per app. Generated artifacts are ignored by Git.
+The custom reporter writes matching test outcomes and the selected environment into the selected application's suite matrix. It retains the 30 newest UI report folders per app. Generated artifacts are ignored by Git.
 
 ## 9. Running and maintaining applications
 
@@ -158,8 +161,8 @@ Examples for the current `sample-app`:
 # Run Smoke against STG_AME
 npm run test:smoke -- --application sample-app --environment STG_AME
 
-# Run Regression against QAS1
-npm run test:regression -- --application sample-app --environment QAS1
+# Run Regression against QAS_AME
+npm run test:regression -- --application sample-app --environment QAS_AME
 
 # Run BAT using the app's first configured BAT environment
 npm run test:bat -- --application sample-app

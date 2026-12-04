@@ -1,0 +1,16 @@
+{
+  "name": "playwright-api-framework",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node cli/run-api-playwright.js",
+    "test:smoke": "node cli/run-api-playwright.js --suite Api_Smoke",
+    "test:regression": "node cli/run-api-playwright.js --suite Api_Regression",
+    "test:soap-regression": "node cli/run-api-playwright.js --suite Soap_Regression",
+    "typecheck": "tsc --noEmit --pretty false -p tsconfig.json"
+  },
+  "devDependencies": {
+    "ajv": "^8.20.0",
+    "fast-xml-parser": "^5.12.1"
+  }
+}

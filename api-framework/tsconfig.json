@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "noEmit": true
+  },
+  "include": [
+    "./**/*.ts",
+    "../api-applications/**/*.ts"
+  ],
+  "exclude": [
+    "../node_modules",
+    "../applications"
+  ]
+}

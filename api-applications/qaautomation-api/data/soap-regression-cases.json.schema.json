@@ -1,0 +1,30 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["caseId", "name", "group", "enabled", "entity", "createFields", "updateFields", "expectedStatuses", "expectedFaultText"],
+    "properties": {
+      "caseId": { "type": "string", "minLength": 1 },
+      "name": { "type": "string", "minLength": 1 },
+      "group": { "type": "string", "enum": ["SOAP Users", "SOAP Products", "SOAP Orders"] },
+      "enabled": { "type": "boolean" },
+      "entity": { "type": "string", "enum": ["user", "product", "order"] },
+      "createFields": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "number", "boolean"] } },
+      "updateFields": { "type": "object", "minProperties": 1, "additionalProperties": { "type": ["string", "number", "boolean"] } },
+      "expectedStatuses": {
+        "type": "object",
+        "required": ["create", "get", "update", "list", "delete", "notFound"],
+        "properties": {
+          "create": { "type": "integer" }, "get": { "type": "integer" },
+          "update": { "type": "integer" }, "list": { "type": "integer" },
+          "delete": { "type": "integer" }, "notFound": { "type": "integer" }
+        },
+        "additionalProperties": false
+      },
+      "expectedFaultText": { "type": "string", "minLength": 1 }
+    },
+    "additionalProperties": false
+  }
+}

@@ -3,6 +3,7 @@ import * as path from 'node:path';
 import type { ApplicationConfig } from '../core/config/application-config.js';
 import { resolveExecutionTarget } from '../core/config/execution-environment.js';
 import { generateExcelProjects } from '../adapters/excel/suite-projects.js';
+import { createReportFolderName } from '../reporting/report-folder-name.js';
 
 export function createPlaywrightConfig(application: ApplicationConfig) {
   const executionTarget = resolveExecutionTarget(application);
@@ -25,7 +26,8 @@ export function createPlaywrightConfig(application: ApplicationConfig) {
       .map(project => project.name.split('_')[1]),
   ).size;
   const workers = Math.max(1, Math.min(workerChannels, 10));
-  const reportDir = path.join(application.artifactsRoot, 'playwright-report');
+  const reportRoot = path.join(application.artifactsRoot, 'playwright-report');
+  const reportDir = path.join(reportRoot, createReportFolderName(executionTarget.suite, executionTarget.environment, 'UI'));
   const headlessOverride = process.env.PLAYWRIGHT_HEADLESS?.trim().toLowerCase();
   const headless = headlessOverride === 'false'
     ? false

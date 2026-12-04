@@ -102,16 +102,8 @@ class HtmlWorkerReporter implements Reporter {
 
     fs.mkdirSync(reportDir, { recursive: true });
 
-    // 🔴 1. GENERATE DYNAMIC TIMESTAMP FILENAME FORMAT (YYYY-MM-DD_HH-MM-SS)
     const now = new Date();
-    const timestamp = now.getFullYear() + '-' +
-      String(now.getMonth() + 1).padStart(2, '0') + '-' +
-      String(now.getDate()).padStart(2, '0') + '_' +
-      String(now.getHours()).padStart(2, '0') + '-' +
-      String(now.getMinutes()).padStart(2, '0') + '-' +
-      String(now.getSeconds()).padStart(2, '0');
-
-    const reportPath = path.resolve(reportDir, `worker-summary_${suiteName}_${environment}_${timestamp}.html`);
+    const reportPath = path.resolve(reportDir, 'index.html');
     const reportTitle = `${suiteName} (${environment}) Execution Summary`;
     const allResults = Object.values(this.workerResults).flatMap(worker => Object.values(worker));
     const totals = allResults.reduce((counts, test) => {
@@ -183,36 +175,15 @@ class HtmlWorkerReporter implements Reporter {
     fs.writeFileSync(reportPath, html, { encoding: 'utf8' });
     console.log(`\n✨ Custom HTML Worker Report successfully written to: ${reportPath}`);
 
-    // 🔴 2. AUTOMATED CLEANUP ENGINE: ONLY KEEPS THE LAST 30 REPORTS
     try {
-      const files = fs.readdirSync(reportDir);
-      
-      // Filter for our specific worker-summary HTML report files
-      const summaryFiles = files
-        .filter(f => f.startsWith('worker-summary_') && f.endsWith('.html'))
-        .map(f => ({
-          name: f,
-          path: path.resolve(reportDir, f),
-          time: fs.statSync(path.resolve(reportDir, f)).mtime.getTime()
-        }));
-
-      // Sort files by modified time in descending order (newest first)
-      summaryFiles.sort((a, b) => b.time - a.time);
-
-      // If total history files count exceeds 30, delete the older excess files
-      if (summaryFiles.length > 30) {
-        const excessFiles = summaryFiles.slice(30);
-        excessFiles.forEach(oldFile => {
-          try {
-            fs.unlinkSync(oldFile.path);
-            console.log(`🧹 Cleaned up old report archive file: ${oldFile.name}`);
-          } catch (deleteError) {
-            const errorCode = deleteError && typeof deleteError === 'object' && 'code' in deleteError
-              ? deleteError.code
-              : undefined;
-            if (errorCode !== 'ENOENT') throw deleteError;
-          }
-        });
+      const reportRoot = path.dirname(reportDir);
+      const reportFolders = fs.readdirSync(reportRoot, { withFileTypes: true })
+        .filter(entry => entry.isDirectory() && /^(?:Regression|Smoke|BAT)_.+_UI_\d{8}_\d{6}$/.test(entry.name))
+        .map(entry => ({ folder: entry.name, path: path.join(reportRoot, entry.name), modified: fs.statSync(path.join(reportRoot, entry.name)).mtimeMs }))
+        .sort((left, right) => right.modified - left.modified);
+      for (const oldFolder of reportFolders.slice(30)) {
+        fs.rmSync(oldFolder.path, { recursive: true, force: true });
+        console.log(`🧹 Cleaned up old UI report folder: ${oldFolder.folder}`);
       }
     } catch (cleanupError) {
       console.error('⚠️ Cleanup engine encountered an issue tracking report folder history:', cleanupError);

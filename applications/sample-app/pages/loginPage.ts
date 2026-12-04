@@ -30,4 +30,12 @@ export class LoginPage {
     await this.passwordInput.fill(password);
     await this.loginButton.click();
   }
+
+  async loginWithConfiguredCredentials() {
+    const { UI_LOGIN_ID: username, UI_PASSWORD: password } = process.env;
+    if (!username || !password) {
+      throw new Error('Set UI_LOGIN_ID and UI_PASSWORD to run UI tests that require authentication.');
+    }
+    await this.login(username, password);
+  }
 }

@@ -65,7 +65,7 @@ Paths under `applications/<app-id>/` use the application folder name; `sample-ap
 | Update existing Page | same | Reviewer checks you did not break other tests using that page |
 | New test spec | `applications/<app-id>/tests/**/*.spec.ts` | Reviewer checks fixtures, data keys, suite tags (`@smoke`, `@bat`, `@regression`) |
 | Test data | `applications/<app-id>/test-data/*.xlsx` | Reviewer checks sheet names (`Feature N`) still match specs |
-| Suite matrix | `applications/<app-id>/config/test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
+| Suite matrix | `applications/<app-id>/config/UI_test_suites.xlsx` | Reviewer checks **Execution Status**, **Worker Designation**, **File Path** |
 | Framework infra | `playwright.config.ts`, `framework/playwright/`, `framework/core/`, `framework/adapters/`, `framework/reporters/` | Treat as high-risk; needs extra PI attention |
 
 After adding specs, regenerate the matrix:
@@ -74,7 +74,7 @@ After adding specs, regenerate the matrix:
 npm run matrix:generate -- --application sample-app
 ```
 
-Include the updated `applications/<app-id>/config/test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
+Include the updated `applications/<app-id>/config/UI_test_suites.xlsx` in the **same PR** as the new tests, with Execution Status set correctly (`yes` / `no`).
 
 ---
 
@@ -150,7 +150,7 @@ Typical order for this framework:
 3. Add spec(s) under `applications/<app-id>/tests/...`
 4. Add/update Excel data in `applications/<app-id>/test-data/`
 5. Run `npm run matrix:generate -- --application sample-app` if new tests were added
-6. Set **Execution Status** and **Worker Designation** in `applications/<app-id>/config/test_suites.xlsx`
+6. Set **Execution Status** and **Worker Designation** in `applications/<app-id>/config/UI_test_suites.xlsx`
 7. Run tests:
 
 ```bash
@@ -168,7 +168,7 @@ git diff
 ### Step E — Commit (save a snapshot locally)
 
 ```bash
-git add applications/sample-app/pages/cartPage.ts applications/sample-app/tests/cart.spec.ts applications/sample-app/config/test_suites.xlsx
+git add applications/sample-app/pages/cartPage.ts applications/sample-app/tests/cart.spec.ts applications/sample-app/config/UI_test_suites.xlsx
 git commit -m "$(cat <<'EOF'
 Add cart page object and smoke coverage for checkout entry.
 
@@ -225,7 +225,7 @@ The author **cannot PI-approve their own PR** for this project.
 
 **B. Framework routing**
 
-- [ ] New spec file path is in `applications/<app-id>/config/test_suites.xlsx`
+- [ ] New spec file path is in `applications/<app-id>/config/UI_test_suites.xlsx`
 - [ ] Suite sheet is correct (Smoke / Regression / BAT / General)
 - [ ] `Execution Status` is `yes` only for tests that should run
 - [ ] `Worker Designation` does not accidentally serialize unrelated tests on one worker unless required
@@ -339,7 +339,7 @@ Fix any conflicts, run tests, push.
 Common hot files:
 
 - `framework/core/fixtures/baseTest.ts`
-- `applications/<app-id>/config/test_suites.xlsx`
+- `applications/<app-id>/config/UI_test_suites.xlsx`
 - `playwright.config.ts`
 
 Excel files are binary-ish; Git often **cannot merge them automatically**. For the suite matrix:
@@ -404,7 +404,7 @@ Teammates should:
 
 ## 14. What **not** to put in Git
 
-- HTML reports (`artifacts/<app-id>/playwright-report/`) — generated each run
+- HTML reports (`artifacts/<app-id>/playwright-report/<ExecutionSuite>_<Environment>_UI_<DDMMYYYY_HHMMSS>/`) — generated each run
 - `artifacts/<app-id>/test-results/` traces and videos
 - `node_modules/`
 - `.env` and credentials
@@ -416,7 +416,7 @@ Teammates should:
 - `playwright.config.ts`
 - `package.json` / `package-lock.json`
 - `applications/<app-id>/test-data/sampleTestData.xlsx`
-- `applications/<app-id>/config/test_suites.xlsx` (the control plane)
+- `applications/<app-id>/config/UI_test_suites.xlsx` (the control plane)
 - This document
 
 ---

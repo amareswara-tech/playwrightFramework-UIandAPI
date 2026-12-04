@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["caseId", "resourceGroups", "resourceScenarios", "fileScenarios", "utilityScenarios", "simulationScenarios"],
+    "properties": {
+      "caseId": { "type": "string", "minLength": 1 },
+      "resourceGroups": { "type": "array", "items": { "type": "object", "required": ["group", "resource", "enabled", "payload"], "properties": { "enabled": { "type": "boolean" } }, "additionalProperties": true } },
+      "resourceScenarios": { "$ref": "#/definitions/scenarios" },
+      "fileScenarios": { "$ref": "#/definitions/scenarios" },
+      "utilityScenarios": { "$ref": "#/definitions/scenarios" },
+      "simulationScenarios": { "$ref": "#/definitions/scenarios" }
+    },
+    "additionalProperties": true
+  },
+  "definitions": {
+    "scenarios": { "type": "array", "items": { "type": "object", "required": ["caseId", "enabled", "operation"], "properties": { "caseId": { "type": "string", "minLength": 1 }, "enabled": { "type": "boolean" }, "operation": { "type": "string", "minLength": 1 }, "expectedStatus": { "type": "integer" }, "expectedStatuses": { "type": "array", "items": { "type": "integer" } } }, "additionalProperties": true } }
+  }
+}

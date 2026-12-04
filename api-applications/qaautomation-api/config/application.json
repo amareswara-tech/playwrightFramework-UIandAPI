@@ -1,0 +1,51 @@
+{
+  "name": "QA Automation Labs API Playground",
+  "paths": {
+    "tests": "tests",
+    "data": "data",
+    "suiteMatrix": "config/api_test_Suites.xlsx"
+  },
+  "suiteEnvironments": {
+    "Api_Smoke": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ", "PROD_AME", "PROD_APA", "PROD_EMA", "PROD_CHN", "PROD_CHZ"],
+    "Api_Regression": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ", "PROD_AME", "PROD_APA", "PROD_EMA", "PROD_CHN", "PROD_CHZ"],
+    "Soap_Regression": ["QAS_AME", "QAS_APA", "QAS_EMA", "QAS_CHN", "QAS_CHZ", "STG_AME", "STG_APA", "STG_EMA", "STG_CHN", "STG_CHZ", "PROD_AME", "PROD_APA", "PROD_EMA", "PROD_CHN", "PROD_CHZ"]
+  },
+  "apiBaseUrls": {
+    "QAS_AME": "https://testing.qaautomationlabs.com/api/v1",
+    "QAS_APA": "https://testing.qaautomationlabs.com/api/v1",
+    "QAS_EMA": "https://testing.qaautomationlabs.com/api/v1",
+    "QAS_CHN": "https://testing.qaautomationlabs.com/api/v1",
+    "QAS_CHZ": "https://testing.qaautomationlabs.com/api/v1",
+    "STG_AME": "https://testing.qaautomationlabs.com/api/v1",
+    "STG_APA": "https://testing.qaautomationlabs.com/api/v1",
+    "STG_EMA": "https://testing.qaautomationlabs.com/api/v1",
+    "STG_CHN": "https://testing.qaautomationlabs.com/api/v1",
+    "STG_CHZ": "https://testing.qaautomationlabs.com/api/v1",
+    "PROD_AME": "https://testing.qaautomationlabs.com/api/v1",
+    "PROD_APA": "https://testing.qaautomationlabs.com/api/v1",
+    "PROD_EMA": "https://testing.qaautomationlabs.com/api/v1",
+    "PROD_CHN": "https://testing.qaautomationlabs.com/api/v1",
+    "PROD_CHZ": "https://testing.qaautomationlabs.com/api/v1"
+  },
+  "soapBaseUrls": {
+    "QAS_AME": "https://demo.totalshiftleft.ai",
+    "QAS_APA": "https://demo.totalshiftleft.ai",
+    "QAS_EMA": "https://demo.totalshiftleft.ai",
+    "QAS_CHN": "https://demo.totalshiftleft.ai",
+    "QAS_CHZ": "https://demo.totalshiftleft.ai",
+    "STG_AME": "https://demo.totalshiftleft.ai",
+    "STG_APA": "https://demo.totalshiftleft.ai",
+    "STG_EMA": "https://demo.totalshiftleft.ai",
+    "STG_CHN": "https://demo.totalshiftleft.ai",
+    "STG_CHZ": "https://demo.totalshiftleft.ai",
+    "PROD_AME": "https://demo.totalshiftleft.ai",
+    "PROD_APA": "https://demo.totalshiftleft.ai",
+    "PROD_EMA": "https://demo.totalshiftleft.ai",
+    "PROD_CHN": "https://demo.totalshiftleft.ai",
+    "PROD_CHZ": "https://demo.totalshiftleft.ai"
+  },
+  "contracts": {
+    "openApiSpec": "contracts/openapi.json",
+    "soapWsdl": "contracts/soap.wsdl"
+  }
+}

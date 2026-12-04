@@ -1,0 +1,42 @@
+[
+  {
+    "caseId": "users-page-one-five-items",
+    "name": "first page with five items",
+    "request": {
+      "method": "GET",
+      "path": "users",
+      "params": { "page": 1, "limit": 5 }
+    },
+    "expectedStatus": 200
+  },
+  {
+    "caseId": "users-page-two-five-items",
+    "name": "second page with five items",
+    "request": {
+      "method": "GET",
+      "path": "users",
+      "params": { "page": 2, "limit": 5 }
+    },
+    "expectedStatus": 200
+  },
+  {
+    "caseId": "users-search-query",
+    "name": "search users by query",
+    "request": {
+      "method": "GET",
+      "path": "users",
+      "params": { "q": "qa" }
+    },
+    "expectedStatus": 200
+  },
+  {
+    "caseId": "users-sorted-descending",
+    "name": "sort users in descending order",
+    "request": {
+      "method": "GET",
+      "path": "users",
+      "params": { "sort": "id", "order": "desc" }
+    },
+    "expectedStatus": 200
+  }
+]
